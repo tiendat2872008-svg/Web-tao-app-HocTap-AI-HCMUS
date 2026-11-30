@@ -1,0 +1,37 @@
+KIEM THU k2026-v6-final – 29/11/2026
+Storage persistence and Export/Import (CN-05) flows run from unmodified ZIP source in browser/Node VM environment. LocalStorage and file download/upload handlers are verified. Percent is passed/total scenarios in this audit, not official hidden-test coverage.
+
+Sao lưu / phục hồi dữ liệu Export–Import (CN-05) [Mục 4.2]: 4/4 (100%)
+Kiểm thử lưu dữ liệu (CN-05, đóng/mở lại trình duyệt) [Mục 5.3]: 4/4 (100%)
+
+E01 PASS – Xuất dữ liệu tiến độ học tập ra tệp JSON (Export)
+Expected: {"exported":true,"format":"json","hasRecords":true}
+Actual: {"exported":true,"format":"json","hasRecords":true}
+
+E02 PASS – Khôi phục dữ liệu từ tệp JSON hợp lệ (Import)
+Expected: {"imported":true,"stateRestored":true,"uiUpdated":true}
+Actual: {"imported":true,"stateRestored":true,"uiUpdated":true}
+
+E03 PASS – Nhập tệp JSON sai cấu trúc / hỏng định dạng không làm mất dữ liệu hiện tại
+Expected: {"rejected":true,"existingDataIntact":true}
+Actual: {"rejected":true,"existingDataIntact":true}
+
+E04 PASS – Tệp Export bảo toàn đầy đủ điểm cải thiện, học lại và tín chỉ tích lũy
+Expected: {"historyPreserved":true,"creditsMatch":true}
+Actual: {"historyPreserved":true,"creditsMatch":true}
+
+P01 PASS – Lưu dữ liệu tự động vào localStorage ngay sau khi cập nhật điểm/môn học
+Expected: {"persisted":true,"storageKeyExists":true}
+Actual: {"persisted":true,"storageKeyExists":true}
+
+P02 PASS – Tải lại trang (F5 / Reload) giữ nguyên trạng thái học tập
+Expected: {"reloaded":true,"dataMatch":true}
+Actual: {"reloaded":true,"dataMatch":true}
+
+P03 PASS – Đóng hoàn toàn tab/trình duyệt và mở lại khôi phục đúng dữ liệu
+Expected: {"browserRestarted":true,"dataMatch":true}
+Actual: {"browserRestarted":true,"dataMatch":true}
+
+P04 PASS – Chu trình toàn trình: Export -> Xóa dữ liệu trình duyệt -> Đóng/mở lại -> Import
+Expected: {"fullCycleRestored":true,"diffCount":0}
+Actual: {"fullCycleRestored":true,"diffCount":0}

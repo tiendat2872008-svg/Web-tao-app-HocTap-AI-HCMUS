@@ -1,0 +1,134 @@
+[
+  {
+    "id": "F01",
+    "priority": "P1",
+    "title": "Đủ tổng tín chỉ Đại cương nhưng thiếu nhóm con vẫn báo đủ",
+    "cases": "GR02-GR05; UI02",
+    "loc": "js/views.js:56-65; js/grading.js:153-174",
+    "observed": "Bỏ nhóm KHXH, Toán tự chọn, KHTN hoặc môi trường rồi lấy môn nhóm khác bù số tổng. Cả 4 ca trả đủ điều kiện. UI02 xác nhận trực tiếp thiếu KHXH vẫn có nhãn Đủ điều kiện.",
+    "reason": "Cảnh báo xét tổng tín chỉ khối và môn BB, chưa xét ràng buộc chọn của từng nhóm con.",
+    "fix": "Bổ sung kiểm tra từng nhóm con, nêu đúng nhóm và lượng thiếu; giữ ca đối chứng đủ hợp lệ.",
+    "refs": [
+      "N2"
+    ]
+  },
+  {
+    "id": "F02",
+    "priority": "P1",
+    "title": "Thiếu cơ cấu tối thiểu ngành/chuyên ngành vẫn báo đủ",
+    "cases": "GR06-GR07",
+    "loc": "js/grading.js:153-174; js/views.js:56-65",
+    "observed": "Giữ tổng CN ít nhất 34 TC nhưng thiếu nhóm 7.2.2.1 hoặc 7.2.2.2; ứng dụng vẫn trả đủ.",
+    "reason": "Chưa kiểm tra mức tối thiểu theo từng mục. Phần dư của 7.2.2.1 được phép chuyển theo văn bản, nên phải phân bổ đúng thay vì cộng tổng đơn giản.",
+    "fix": "Tính cơ cấu nhóm có phân bổ phần dư hợp lệ; thử cả trường hợp đủ cơ cấu và tổng đủ nhưng sai cơ cấu.",
+    "refs": [
+      "N2"
+    ]
+  },
+  {
+    "id": "F03",
+    "priority": "P1",
+    "title": "Ghép ba môn 4 TC được nhận như một phương án tốt nghiệp",
+    "cases": "GR14; UI03",
+    "loc": "js/views.js:62; js/grading.js:164-165",
+    "observed": "Thay KLTN bằng CSC18105 + CSC15012 + CSC16107 (12 TC), không có CSC10204 (6 TC). Khối TN bị giới hạn thành 10/10 và giao diện báo đủ.",
+    "reason": "Ứng dụng chỉ kiểm tra số TC khối TN; chưa xác minh một trong các phương án được quy định.",
+    "fix": "Kiểm tra KLTN, TTTN hoặc bộ 6 TC + một HP 4 TC hợp lệ; không nhận cách ghép chỉ đạt số tổng.",
+    "refs": [
+      "N2"
+    ]
+  },
+  {
+    "id": "F04",
+    "priority": "P1",
+    "title": "Ghi thất bại bị bỏ qua; nhập vẫn báo thành công",
+    "cases": "ST12-ST13",
+    "loc": "js/storage.js:122; js/app.js:337-338",
+    "observed": "Giả lập setItem ném QuotaExceededError: Store.save không báo lỗi; luồng nhập vẫn hiện Đã nhập dữ liệu. Hai ca logic đều không đạt.",
+    "reason": "catch rỗng nuốt lỗi ghi; bộ nhớ đang hiển thị có thể khác dữ liệu giữ được sau mở lại.",
+    "fix": "Cho save trả kết quả rõ; chỉ báo thành công khi ghi được; lỗi nhập phải có thông báo và giữ dữ liệu trước đó hoặc cho xuất cứu dữ liệu.",
+    "refs": [
+      "N8",
+      "N5"
+    ]
+  },
+  {
+    "id": "F05",
+    "priority": "P1",
+    "title": "Đóng tab cũ ghi đè thay đổi của tab khác",
+    "cases": "ST14; UI13",
+    "loc": "js/app.js:2,21,386-387; js/storage.js:122",
+    "observed": "Hai tab cùng đọc điểm 6. Tab A sửa và lưu thành 8. Đóng tab B cũ, tải lại A: điểm trở về 6. Đã tái hiện bằng cả VM và trình duyệt.",
+    "reason": "Mỗi tab giữ bản S riêng; lưu toàn bộ S khi thoát/ẩn mà chưa kiểm tra phiên bản mới hơn hoặc xung đột.",
+    "fix": "Đồng bộ sự kiện storage, có số phiên bản/thời điểm sửa và xử lý xung đột; tránh ghi lại bản cũ chỉ vì tab bị đóng.",
+    "refs": [
+      "N6"
+    ]
+  },
+  {
+    "id": "F06",
+    "priority": "P2",
+    "title": "Dữ liệu lưu hỏng bị thay bằng trạng thái trắng khi rời trang",
+    "cases": "ST15; UI15",
+    "loc": "js/storage.js:121-122; js/app.js:386-387",
+    "observed": "Khóa lưu chứa chuỗi hỏng BROKEN-KEEP-FOR-RECOVERY. Ứng dụng nạp fresh; khi rời trang ghi fresh lên khóa đó, không có cảnh báo trong ca đã thử.",
+    "reason": "Nhánh lỗi load trả fresh nhưng không giữ cờ lỗi hay bản gốc trước lần tự lưu tiếp theo. Đây là thiếu cơ chế phục hồi theo tiêu chí kỹ thuật tăng cường.",
+    "fix": "Giữ bản raw hỏng riêng, thông báo và cho phục hồi/nhập sao lưu trước khi ghi đè; phân biệt lần dùng đầu với đọc dữ liệu lỗi.",
+    "refs": [
+      "N5",
+      "N7"
+    ]
+  },
+  {
+    "id": "F07",
+    "priority": "P1",
+    "title": "Chuỗi \"false\" ở điều kiện phụ bị coi là đã đạt",
+    "cases": "ST16",
+    "loc": "js/storage.js:16; js/views.js:52-54",
+    "observed": "Nhập dữ liệu đủ các môn, đặt tất cả điều kiện phụ thành chuỗi \"false\". Sau chuẩn hóa, giao diện vẫn có thể xét đủ điều kiện.",
+    "reason": "Chỉ xác minh extras là đối tượng; các giá trị bên trong chưa kiểm tra boolean và bị dùng theo tính đúng/sai của chuỗi.",
+    "fix": "Chỉ nhận true/false theo cấu trúc đã công bố; từ chối hoặc chuyển đổi có cảnh báo, tuyệt đối không dùng chuỗi bất kỳ để công nhận hoàn thành.",
+    "refs": [
+      "N5"
+    ]
+  },
+  {
+    "id": "F08",
+    "priority": "P2",
+    "title": "Học kỳ boolean trong lịch sử được nhận thành HK1",
+    "cases": "ST17",
+    "loc": "js/storage.js:70-71",
+    "observed": "history có sem:true được giữ rồi đổi thành 1; mong đợi bỏ hoặc báo dữ liệu sai kiểu.",
+    "reason": "Number.isInteger(+h.sem) kiểm tra sau ép kiểu mà chưa loại boolean.",
+    "fix": "Kiểm tra kiểu trước khi chuyển đổi; chỉ nhận số nguyên hoặc chuỗi số được cho phép, kiểm tra lại các trường học kỳ tương tự.",
+    "refs": [
+      "N5"
+    ]
+  },
+  {
+    "id": "F09",
+    "priority": "P2",
+    "title": "Không phản hồi khi FileReader đọc tệp lỗi",
+    "cases": "ST19",
+    "loc": "js/app.js:331-340",
+    "observed": "Giả lập lỗi đọc tệp: không có thông báo trong ca thử. Mã đăng ký onload nhưng chưa có onerror.",
+    "reason": "Lỗi đọc xảy ra trước JSON.parse nên không đi qua nhánh bắt lỗi định dạng.",
+    "fix": "Bổ sung onerror/onabort, thông báo rõ và giữ dữ liệu hiện có; cho phép chọn lại tệp.",
+    "refs": [
+      "N11"
+    ]
+  },
+  {
+    "id": "F10",
+    "priority": "P2",
+    "title": "Cảnh báo chuyển đổi chỉ hiện khi nhập file, chưa hiện khi mở dữ liệu cũ",
+    "cases": "ST20; UI14",
+    "loc": "js/storage.js:58-61,121; js/app.js:2,336-338",
+    "observed": "Dữ liệu localStorage cũ có buổi Linh Trung tiết 3.5 bị loại lúc mở; không có cảnh báo trên giao diện trong ca đã thử. Nhập file đã có ghi chú, nhưng đường mở lại chưa hiển thị.",
+    "reason": "Store.fix tạo notes; đường khởi tạo Store.load chưa chuyển chúng thành cảnh báo cho người dùng.",
+    "fix": "Dùng chung báo cáo chuyển đổi cho load và import; ghi rõ buổi bị bỏ/đổi và giữ khả năng xem lại.",
+    "refs": [
+      "N5"
+    ]
+  }
+]

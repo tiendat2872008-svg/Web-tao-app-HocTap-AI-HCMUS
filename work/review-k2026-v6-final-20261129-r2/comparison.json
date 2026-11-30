@@ -1,0 +1,114 @@
+[
+  {
+    "file": "assets/icon-192.png",
+    "previous_bytes": 1869,
+    "current_bytes": 1869,
+    "changed": false,
+    "current_sha256": "C7423670EA7B59C3B39AE452214A582E86ABE1ED9AAE55641805EC736EF6FDA9",
+    "previous_sha256": "C7423670EA7B59C3B39AE452214A582E86ABE1ED9AAE55641805EC736EF6FDA9"
+  },
+  {
+    "file": "assets/icon-512.png",
+    "previous_bytes": 4766,
+    "current_bytes": 4766,
+    "changed": false,
+    "current_sha256": "CD179E7D4542680E45C0B747315689FDF5DA69C2E80814FB321160D67F7CF2E5",
+    "previous_sha256": "CD179E7D4542680E45C0B747315689FDF5DA69C2E80814FB321160D67F7CF2E5"
+  },
+  {
+    "file": "css/style.css",
+    "previous_bytes": 33241,
+    "current_bytes": 34530,
+    "changed": true,
+    "current_sha256": "79377BF88A762FE0E3C97C49C24F7D8B2F73FB792BD7C56C1BFAF31AD47E1A19",
+    "previous_sha256": "120F5670AA338A7031BC2BF53ACB92765062CDB052E5F366D5C8119C1AE9149A"
+  },
+  {
+    "file": "index.html",
+    "previous_bytes": 2876,
+    "current_bytes": 2876,
+    "changed": false,
+    "current_sha256": "CCF5A3832DEC888AEF9EFD216CF7C66D45B750CE60C709973675FDF957A69DC5",
+    "previous_sha256": "CCF5A3832DEC888AEF9EFD216CF7C66D45B750CE60C709973675FDF957A69DC5"
+  },
+  {
+    "file": "js/app.js",
+    "previous_bytes": 26286,
+    "current_bytes": 31709,
+    "changed": true,
+    "current_sha256": "72A72E4E20518F213A7BE7BC3002D093C7A2C0210D8140BFA02085E6AFC013B6",
+    "previous_sha256": "755D2BE499874F1ED146D6DB868CFFA8FBF8698689AFCD0EC04A921EB62EAB85"
+  },
+  {
+    "file": "js/catalog.js",
+    "previous_bytes": 14563,
+    "current_bytes": 14563,
+    "changed": false,
+    "current_sha256": "F4281B946B80F2C36BCF8721E94FC068979C05B73992E48534234999611A80C0",
+    "previous_sha256": "F4281B946B80F2C36BCF8721E94FC068979C05B73992E48534234999611A80C0"
+  },
+  {
+    "file": "js/data.js",
+    "previous_bytes": 4600,
+    "current_bytes": 4600,
+    "changed": false,
+    "current_sha256": "30176977B191C29FF3AD51785BC13F9F882E8669A2BEC10A25B0152C337EC238",
+    "previous_sha256": "30176977B191C29FF3AD51785BC13F9F882E8669A2BEC10A25B0152C337EC238"
+  },
+  {
+    "file": "js/gpa.js",
+    "previous_bytes": 5848,
+    "current_bytes": 5848,
+    "changed": false,
+    "current_sha256": "2CCCC5B860A66EFE493809D9F41AE67C10E270EF8927F4B55866135FD5507787",
+    "previous_sha256": "2CCCC5B860A66EFE493809D9F41AE67C10E270EF8927F4B55866135FD5507787"
+  },
+  {
+    "file": "js/grading.js",
+    "previous_bytes": 20446,
+    "current_bytes": 23107,
+    "changed": true,
+    "current_sha256": "06AF905701941315970F23A96B901031C817475036F3E1E10F3D8F70C36F5893",
+    "previous_sha256": "859132D812406F96FD17751491ACA8B10411F65DE27E3BC60ED7D66AAFC7FBBE"
+  },
+  {
+    "file": "js/pwa.js",
+    "previous_bytes": 449,
+    "current_bytes": 449,
+    "changed": false,
+    "current_sha256": "92839067C7004D4E16E53CD0B42BB129C54E38DA6AD2F872AEDF3C231B3C6694",
+    "previous_sha256": "92839067C7004D4E16E53CD0B42BB129C54E38DA6AD2F872AEDF3C231B3C6694"
+  },
+  {
+    "file": "js/storage.js",
+    "previous_bytes": 11423,
+    "current_bytes": 13913,
+    "changed": true,
+    "current_sha256": "80AA9562AC8668A7BCF1A2E458F75FECE46D829EB0CC9B614E3C832CD236CC8F",
+    "previous_sha256": "6258E4A277F64E2F4FA799B711585EE14213300AB05E86589220425294F4117B"
+  },
+  {
+    "file": "js/views.js",
+    "previous_bytes": 41571,
+    "current_bytes": 42640,
+    "changed": true,
+    "current_sha256": "D5C603CD459DD1CF32C5AA1F638D103E83CF68F02AA35E771494A3DA9BBECD9B",
+    "previous_sha256": "D2F2F617B3AFDEE2C1A18823FFD7AB625ED556A3FE1A837F9BD58D2F87741A0D"
+  },
+  {
+    "file": "manifest.json",
+    "previous_bytes": 721,
+    "current_bytes": 721,
+    "changed": false,
+    "current_sha256": "9CFC32626A280E02B771E116D92FD4F3A13D4E1DC37DE990B6564F9731EA9D06",
+    "previous_sha256": "9CFC32626A280E02B771E116D92FD4F3A13D4E1DC37DE990B6564F9731EA9D06"
+  },
+  {
+    "file": "sw.js",
+    "previous_bytes": 2098,
+    "current_bytes": 2098,
+    "changed": true,
+    "current_sha256": "D2086F22C1B6CEB65440E8D3FADA37FBF211C14DBAEA5975055B8BF2E3118538",
+    "previous_sha256": "6B956F13D7F42AF65F7A35B2AF044C0B4146B96B76AC31F90B5460091F561398"
+  }
+]

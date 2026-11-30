@@ -1,0 +1,148 @@
+{
+  "source_new": "D:\\bt cpp & python\\Web-app-quan-li-hoc-tap\\work\\review-k2026-final-20261129\\new\\k2026-final\\ma-nguon",
+  "source_old": "D:\\bt cpp & python\\Web-app-quan-li-hoc-tap\\work\\review-k2026-final-20261129\\old",
+  "files": [
+    {
+      "file": "assets/icon-192.png",
+      "old_bytes": 1869,
+      "new_bytes": 1869,
+      "changed": false
+    },
+    {
+      "file": "assets/icon-512.png",
+      "old_bytes": 4766,
+      "new_bytes": 4766,
+      "changed": false
+    },
+    {
+      "file": "css/style.css",
+      "old_bytes": 33058,
+      "new_bytes": 33241,
+      "changed": true
+    },
+    {
+      "file": "index.html",
+      "old_bytes": 2876,
+      "new_bytes": 2876,
+      "changed": false
+    },
+    {
+      "file": "js/app.js",
+      "old_bytes": 25885,
+      "new_bytes": 26286,
+      "changed": true
+    },
+    {
+      "file": "js/catalog.js",
+      "old_bytes": 14563,
+      "new_bytes": 14563,
+      "changed": false
+    },
+    {
+      "file": "js/data.js",
+      "old_bytes": 4600,
+      "new_bytes": 4600,
+      "changed": false
+    },
+    {
+      "file": "js/gpa.js",
+      "old_bytes": 5292,
+      "new_bytes": 5848,
+      "changed": true
+    },
+    {
+      "file": "js/grading.js",
+      "old_bytes": 18323,
+      "new_bytes": 20446,
+      "changed": true
+    },
+    {
+      "file": "js/pwa.js",
+      "old_bytes": 449,
+      "new_bytes": 449,
+      "changed": false
+    },
+    {
+      "file": "js/storage.js",
+      "old_bytes": 8294,
+      "new_bytes": 11423,
+      "changed": true
+    },
+    {
+      "file": "js/views.js",
+      "old_bytes": 41034,
+      "new_bytes": 41571,
+      "changed": true
+    },
+    {
+      "file": "manifest.json",
+      "old_bytes": 721,
+      "new_bytes": 721,
+      "changed": false
+    },
+    {
+      "file": "sw.js",
+      "old_bytes": 2098,
+      "new_bytes": 2098,
+      "changed": true
+    }
+  ],
+  "nested_archive": [
+    {
+      "file": "index.html",
+      "matches_source": true
+    },
+    {
+      "file": "manifest.json",
+      "matches_source": true
+    },
+    {
+      "file": "sw.js",
+      "matches_source": true
+    },
+    {
+      "file": "assets/icon-192.png",
+      "matches_source": true
+    },
+    {
+      "file": "assets/icon-512.png",
+      "matches_source": true
+    },
+    {
+      "file": "css/style.css",
+      "matches_source": true
+    },
+    {
+      "file": "js/app.js",
+      "matches_source": true
+    },
+    {
+      "file": "js/catalog.js",
+      "matches_source": true
+    },
+    {
+      "file": "js/data.js",
+      "matches_source": true
+    },
+    {
+      "file": "js/gpa.js",
+      "matches_source": true
+    },
+    {
+      "file": "js/grading.js",
+      "matches_source": true
+    },
+    {
+      "file": "js/pwa.js",
+      "matches_source": true
+    },
+    {
+      "file": "js/storage.js",
+      "matches_source": true
+    },
+    {
+      "file": "js/views.js",
+      "matches_source": true
+    }
+  ]
+}

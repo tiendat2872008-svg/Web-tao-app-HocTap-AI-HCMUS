@@ -1,0 +1,1913 @@
+{
+  "date": "2026-11-29",
+  "archive": "k2026-final/ma-nguon (previous)",
+  "sha256": "previous outer ZIP unavailable; retained source verified against nested ZIP",
+  "methodology": "Domain functions and controller change/status flows run from unmodified ZIP source in Node VM. DOM and native dialogs are mocked. Browser checks reported separately. Percent is passed/total scenarios in this audit, not official hidden-test coverage.",
+  "summary": [
+    {
+      "group": "Học lại và học cải thiện",
+      "passed": 14,
+      "failed": 0,
+      "total": 14,
+      "percent": 100
+    },
+    {
+      "group": "Các môn toán và cơ sở ngành",
+      "passed": 8,
+      "failed": 0,
+      "total": 8,
+      "percent": 100
+    },
+    {
+      "group": "Tìm kiếm",
+      "passed": 10,
+      "failed": 0,
+      "total": 10,
+      "percent": 100
+    },
+    {
+      "group": "Cơ sở học",
+      "passed": 2,
+      "failed": 0,
+      "total": 2,
+      "percent": 100
+    },
+    {
+      "group": "Dữ liệu và lịch học, ca biên",
+      "passed": 9,
+      "failed": 0,
+      "total": 9,
+      "percent": 100
+    },
+    {
+      "group": "Đối chiếu QĐ 1175, cần xác nhận áp dụng riêng K2026",
+      "passed": 4,
+      "failed": 0,
+      "total": 4,
+      "percent": 100
+    },
+    {
+      "group": "Mở rộng học lại và tìm kiếm",
+      "passed": 11,
+      "failed": 0,
+      "total": 11,
+      "percent": 100
+    },
+    {
+      "group": "Mở rộng nhập và chuyển đổi dữ liệu",
+      "passed": 11,
+      "failed": 0,
+      "total": 11,
+      "percent": 100
+    },
+    {
+      "group": "Mở rộng mô phỏng điểm",
+      "passed": 7,
+      "failed": 0,
+      "total": 7,
+      "percent": 100
+    },
+    {
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "passed": 30,
+      "failed": 0,
+      "total": 30,
+      "percent": 100
+    },
+    {
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "passed": 36,
+      "failed": 7,
+      "total": 43,
+      "percent": 83.7
+    },
+    {
+      "group": "Lưu, xuất nhập và lỗi dữ liệu",
+      "passed": 12,
+      "failed": 8,
+      "total": 20,
+      "percent": 60
+    },
+    {
+      "group": "Mô phỏng điểm mở rộng",
+      "passed": 8,
+      "failed": 0,
+      "total": 8,
+      "percent": 100
+    }
+  ],
+  "results": [
+    {
+      "id": "A01",
+      "group": "Học lại và học cải thiện",
+      "name": "Vi tích phân 1: điểm 6 HK1, cải thiện HK2, giữ lịch sử",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "sem": 2,
+        "score": null,
+        "history": [
+          {
+            "score": 6,
+            "sem": 1,
+            "kind": "improve"
+          }
+        ]
+      },
+      "actual": {
+        "sem": 2,
+        "score": null,
+        "history": [
+          {
+            "score": 6,
+            "sem": 1,
+            "kind": "improve"
+          }
+        ]
+      }
+    },
+    {
+      "id": "A02",
+      "group": "Học lại và học cải thiện",
+      "name": "Vi tích phân 2: điểm 3 HK2, học lại HK3",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "sem": 3,
+        "score": null,
+        "previous": 3
+      },
+      "actual": {
+        "sem": 3,
+        "score": null,
+        "previous": 3
+      }
+    },
+    {
+      "id": "A03",
+      "group": "Học lại và học cải thiện",
+      "name": "Học lại hai lần rồi đạt: 3 → 4 → 5, không cộng trùng tín chỉ",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "sem": 4,
+        "history": 2,
+        "earned": 4,
+        "best": 5
+      },
+      "actual": {
+        "sem": 4,
+        "history": 2,
+        "earned": 4,
+        "best": 5
+      }
+    },
+    {
+      "id": "A04",
+      "group": "Học lại và học cải thiện",
+      "name": "Môn cần cải thiện có thể chọn tại mọi HK2–8",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "A05",
+      "group": "Học lại và học cải thiện",
+      "name": "Môn trượt có thể chọn tại mọi HK3–8",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "A06",
+      "group": "Học lại và học cải thiện",
+      "name": "Lọc HK1 vẫn xem được lần học HK1 sau khi chuyển sang HK2",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "A07",
+      "group": "Học lại và học cải thiện",
+      "name": "Cancel hộp nhập kỳ không đổi dữ liệu lần học",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "A08",
+      "group": "Học lại và học cải thiện",
+      "name": "Từ chối kỳ cũ, cùng kỳ, số lẻ và kỳ vượt 12",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "A09",
+      "group": "Học lại và học cải thiện",
+      "name": "Học quá 8 kỳ: tạo lần cải thiện ở HK9 và tăng số kỳ",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "sem": 9,
+        "count": 9
+      },
+      "actual": {
+        "sem": 9,
+        "count": 9
+      }
+    },
+    {
+      "id": "A10",
+      "group": "Học lại và học cải thiện",
+      "name": "Bấm Cancel khi hỏi hủy lần cải thiện phải giữ nguyên trạng thái và tín chỉ",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "status": "improve",
+        "credits": 4
+      },
+      "actual": {
+        "status": "improve",
+        "credits": 4
+      }
+    },
+    {
+      "id": "A11",
+      "group": "Học lại và học cải thiện",
+      "name": "Môn đã bỏ khỏi kế hoạch khi chọn học lại phải được xếp vào kỳ mới",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "A12",
+      "group": "Học lại và học cải thiện",
+      "name": "Chuyển lần học về kỳ có lịch sử phải tránh đếm 2 lần cùng môn cùng kỳ",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "id": "A13",
+      "group": "Học lại và học cải thiện",
+      "name": "Lưu và tải lại còn đủ điểm, lịch sử và học kỳ",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "sem": 3,
+        "previous": 6,
+        "score": 7
+      },
+      "actual": {
+        "sem": 3,
+        "previous": 6,
+        "score": 7
+      }
+    },
+    {
+      "id": "A14",
+      "group": "Học lại và học cải thiện",
+      "name": "Sau khi đạt, chọn Học lại được chuyển sang Học cải thiện",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": "improve",
+      "actual": "improve"
+    },
+    {
+      "id": "B01",
+      "group": "Các môn toán và cơ sở ngành",
+      "name": "6 môn toán dùng được luồng retake",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "B02",
+      "group": "Các môn toán và cơ sở ngành",
+      "name": "6 môn toán dùng được luồng improve",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "B03",
+      "group": "Các môn toán và cơ sở ngành",
+      "name": "10 môn cơ sở ngành dùng được luồng retake",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "B04",
+      "group": "Các môn toán và cơ sở ngành",
+      "name": "10 môn cơ sở ngành dùng được luồng improve",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "B05",
+      "group": "Các môn toán và cơ sở ngành",
+      "name": "Danh mục thêm ở kỳ sau có đầy đủ 6 môn toán bắt buộc cần học lại",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "B06",
+      "group": "Các môn toán và cơ sở ngành",
+      "name": "Danh mục thêm ở kỳ sau có đủ 10 môn cơ sở ngành cần học lại",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "B07",
+      "group": "Các môn toán và cơ sở ngành",
+      "name": "Môn toán tự chọn chưa thêm vẫn chọn được",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "B08",
+      "group": "Các môn toán và cơ sở ngành",
+      "name": "Môn toán tự chọn đã trượt vẫn chọn học lại từ danh mục kỳ sau",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "C01",
+      "group": "Tìm kiếm",
+      "name": "Tìm \"â\" trong Toán rời rạc",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "C02",
+      "group": "Tìm kiếm",
+      "name": "Tìm \"â\" trong Vi tích phân 1",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "C03",
+      "group": "Tìm kiếm",
+      "name": "Tìm \"Â\" trong Toán rời rạc",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "C04",
+      "group": "Tìm kiếm",
+      "name": "Tìm \"â\" trong Toán rời rạc",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "C05",
+      "group": "Tìm kiếm",
+      "name": "Tìm \"MTH00045\" trong Toán rời rạc",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "C06",
+      "group": "Tìm kiếm",
+      "name": "Tìm \"mth00045\" trong Toán rời rạc",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "C07",
+      "group": "Tìm kiếm",
+      "name": "Tìm \"TOÁN RỜI RẠC\" trong Toán rời rạc",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "C08",
+      "group": "Tìm kiếm",
+      "name": "Tìm \"zzzzzz\" trong Toán rời rạc",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "C09",
+      "group": "Tìm kiếm",
+      "name": "Tìm \"\" trong Toán rời rạc",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "C10",
+      "group": "Tìm kiếm",
+      "name": "Tìm \"  Toán rời rạc  \" trong Toán rời rạc",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "D01",
+      "group": "Cơ sở học",
+      "name": "Ô chọn cơ sở chỉ có Nguyễn Văn Cừ",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "D02",
+      "group": "Cơ sở học",
+      "name": "Ghi chú lịch học bỏ thông tin Linh Trung",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "D03",
+      "group": "Dữ liệu và lịch học, ca biên",
+      "name": "Lịch Nguyễn Văn Cừ thông thường vẫn kiểm tra và tính giờ đúng",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "error": "",
+        "label": "07:00–09:30"
+      },
+      "actual": {
+        "error": "",
+        "label": "07:00–09:30"
+      }
+    },
+    {
+      "id": "R01",
+      "group": "Dữ liệu và lịch học, ca biên",
+      "name": "Điểm 0 được giữ khi đưa vào lịch sử",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "id": "R02",
+      "group": "Dữ liệu và lịch học, ca biên",
+      "name": "Store.fix loại lịch có tiết 999 vượt phạm vi cơ sở",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "id": "R03",
+      "group": "Dữ liệu và lịch học, ca biên",
+      "name": "Store.fix loại lịch có tiết lẻ 1.5 ở Nguyễn Văn Cừ",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "id": "R04",
+      "group": "Dữ liệu và lịch học, ca biên",
+      "name": "Store.fix loại lịch có số tiết kéo dài quá tiết cuối",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "id": "R05",
+      "group": "Dữ liệu và lịch học, ca biên",
+      "name": "Store.fix không nhận điểm lịch sử dạng boolean true",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "R06",
+      "group": "Dữ liệu và lịch học, ca biên",
+      "name": "Hai buổi thực sự giao giờ có cảnh báo",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 1,
+      "actual": 1
+    },
+    {
+      "id": "R07",
+      "group": "Dữ liệu và lịch học, ca biên",
+      "name": "Hai buổi liền kề không báo trùng",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "id": "R08",
+      "group": "Dữ liệu và lịch học, ca biên",
+      "name": "Lịch sử điểm dưới 0 và trên 10 bị loại đúng mô tả bộ lọc",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "id": "G01",
+      "group": "Đối chiếu QĐ 1175, cần xác nhận áp dụng riêng K2026",
+      "name": "Điểm cải thiện giảm 8 → 6: điểm chính thức theo Điều 14 là 6",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "id": "G02",
+      "group": "Đối chiếu QĐ 1175, cần xác nhận áp dụng riêng K2026",
+      "name": "Điểm cải thiện giảm 8 → 3: trạng thái đạt theo điểm cuối phải là false",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "G03",
+      "group": "Đối chiếu QĐ 1175, cần xác nhận áp dụng riêng K2026",
+      "name": "Điểm học lại tăng 3 → 6 trùng điểm chính thức lần cuối",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "id": "G04",
+      "group": "Đối chiếu QĐ 1175, cần xác nhận áp dụng riêng K2026",
+      "name": "Điểm học lại giảm 4 → 2: điểm chính thức theo Điều 14 là 2",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "id": "H01",
+      "group": "Mở rộng học lại và tìm kiếm",
+      "name": "Ngừng gợi ý học lại sau khi đạt điểm lần mới",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "H02",
+      "group": "Mở rộng học lại và tìm kiếm",
+      "name": "Tiếp tục hiện học lại sau lần học lại vẫn trượt",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "H03",
+      "group": "Mở rộng học lại và tìm kiếm",
+      "name": "Môn cải thiện trượt điểm lần mới phải hiện học lại",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "H04",
+      "group": "Mở rộng học lại và tìm kiếm",
+      "name": "Môn cải thiện chuyển sang Đang học vẫn giữ tín chỉ lần đã đạt",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "id": "H05",
+      "group": "Mở rộng học lại và tìm kiếm",
+      "name": "Hoàn tác tạo lần học mới khôi phục điểm và kỳ cũ",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "sem": 1,
+        "score": 6,
+        "history": 0
+      },
+      "actual": {
+        "sem": 1,
+        "score": 6,
+        "history": 0
+      }
+    },
+    {
+      "id": "H06",
+      "group": "Mở rộng học lại và tìm kiếm",
+      "name": "Cho phép lần học mới ở biên HK12",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 12,
+      "actual": 12
+    },
+    {
+      "id": "H07",
+      "group": "Mở rộng học lại và tìm kiếm",
+      "name": "Từ chối lần học vượt biên HK12",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 12,
+      "actual": 12
+    },
+    {
+      "id": "H08",
+      "group": "Mở rộng học lại và tìm kiếm",
+      "name": "Tìm mở rộng \"toan roi rac\" trong Toán rời rạc",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "H09",
+      "group": "Mở rộng học lại và tìm kiếm",
+      "name": "Tìm mở rộng \"vi tich phan\" trong Vi tích phân 1",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "H10",
+      "group": "Mở rộng học lại và tìm kiếm",
+      "name": "Tìm mở rộng \"Vì\" trong Vi tích phân 1",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "H11",
+      "group": "Mở rộng học lại và tìm kiếm",
+      "name": "Tìm mở rộng \"Vi tích phân\" trong Vi tích phân 1",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "I01",
+      "group": "Mở rộng nhập và chuyển đổi dữ liệu",
+      "name": "Từ chối courses là mảng JSON",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "I02",
+      "group": "Mở rộng nhập và chuyển đổi dữ liệu",
+      "name": "Sau nhập courses=[], nhập điểm rồi lưu/tải vẫn giữ điểm",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "id": "I03",
+      "group": "Mở rộng nhập và chuyển đổi dữ liệu",
+      "name": "Chặn bản ghi lịch sử trùng môn và trùng kỳ, không đếm 8 TC",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "id": "I04",
+      "group": "Mở rộng nhập và chuyển đổi dữ liệu",
+      "name": "Không tự đổi một cơ sở hoàn toàn không tồn tại thành NVC",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "id": "I05",
+      "group": "Mở rộng nhập và chuyển đổi dữ liệu",
+      "name": "Giữ cơ sở và giờ của lịch cũ LT khi đọc dữ liệu, hoặc có cờ yêu cầu xác nhận chuyển",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "I06",
+      "group": "Mở rộng nhập và chuyển đổi dữ liệu",
+      "name": "Lịch cũ Linh Trung tiết 3.5 có cơ chế lưu giữ hoặc báo cáo mục bị loại",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "I07",
+      "group": "Mở rộng nhập và chuyển đổi dữ liệu",
+      "name": "Nhập lịch có mã học phần lạ bị loại",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "id": "I08",
+      "group": "Mở rộng nhập và chuyển đổi dữ liệu",
+      "name": "Môn sai nhóm bị loại hoặc sửa về đúng khối kèm ghi chú",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "I09",
+      "group": "Mở rộng nhập và chuyển đổi dữ liệu",
+      "name": "Lịch dùng chuỗi số hợp lệ được chuyển thành số",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "day": 0,
+        "start": 1,
+        "len": 3
+      },
+      "actual": {
+        "day": 0,
+        "start": 1,
+        "len": 3
+      }
+    },
+    {
+      "id": "I10",
+      "group": "Mở rộng nhập và chuyển đổi dữ liệu",
+      "name": "Lịch có boolean day/start/len bị loại",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "id": "I11",
+      "group": "Mở rộng nhập và chuyển đổi dữ liệu",
+      "name": "Bản ghi môn dạng mảng không gây mất điểm khi lưu",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "id": "Q01",
+      "group": "Mở rộng mô phỏng điểm",
+      "name": "Mục tiêu đến hết HK1 phải loại điểm thật của HK2",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "id": "Q02",
+      "group": "Mở rộng mô phỏng điểm",
+      "name": "Lần cải thiện đang chờ điểm có thể nhập điểm dự kiến",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "Q03",
+      "group": "Mở rộng mô phỏng điểm",
+      "name": "ĐTB HK cũ lấy điểm lịch sử của chính HK đó",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "id": "Q04",
+      "group": "Mở rộng mô phỏng điểm",
+      "name": "HK đang học chưa có điểm mới không lấy điểm HK cũ làm ĐTB HK mới",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": null,
+      "actual": null
+    },
+    {
+      "id": "Q05",
+      "group": "Mở rộng mô phỏng điểm",
+      "name": "Giả định điểm trượt giảm 4 xuống 2 phải thay điểm cũ trong ĐTB gồm môn rớt",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 2,
+      "actual": 2
+    },
+    {
+      "id": "Q06",
+      "group": "Mở rộng mô phỏng điểm",
+      "name": "Mô phỏng chưa có dữ liệu phải hiển thị Chưa có điểm",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": "Chưa có điểm",
+      "actual": "Chưa có điểm"
+    },
+    {
+      "id": "Q07",
+      "group": "Mở rộng mô phỏng điểm",
+      "name": "Điểm trung bình 4.5 hiển thị Yếu",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": "Yếu",
+      "actual": "Yếu"
+    },
+    {
+      "id": "AC01",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Dữ liệu trống: 0 TC, 0 mẫu số ĐTB",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "tc": 0,
+        "N": 0
+      },
+      "actual": {
+        "tc": 0,
+        "N": 0
+      }
+    },
+    {
+      "id": "AC02",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Trọng số 4 TC điểm 8 và 2 TC điểm 5",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 7,
+      "actual": 7
+    },
+    {
+      "id": "AC03",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Môn chưa đạt loại khỏi ĐTBTL, còn trong ĐTB",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "avg": 8,
+        "all": 5.5,
+        "tc": 4
+      },
+      "actual": {
+        "avg": 8,
+        "all": 5.5,
+        "tc": 4
+      }
+    },
+    {
+      "id": "AC04",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Làm tròn/biên điểm 4.94",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "tc": 0,
+        "official": 4.9
+      },
+      "actual": {
+        "tc": 0,
+        "official": 4.9
+      }
+    },
+    {
+      "id": "AC05",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Làm tròn/biên điểm 4.95",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "tc": 4,
+        "official": 5
+      },
+      "actual": {
+        "tc": 4,
+        "official": 5
+      }
+    },
+    {
+      "id": "AC06",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Làm tròn/biên điểm 7.25",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "tc": 4,
+        "official": 7.3
+      },
+      "actual": {
+        "tc": 4,
+        "official": 7.3
+      }
+    },
+    {
+      "id": "AC07",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Làm tròn/biên điểm 0",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "tc": 0,
+        "official": 0
+      },
+      "actual": {
+        "tc": 0,
+        "official": 0
+      }
+    },
+    {
+      "id": "AC08",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Làm tròn/biên điểm 10",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "tc": 4,
+        "official": 10
+      },
+      "actual": {
+        "tc": 4,
+        "official": 10
+      }
+    },
+    {
+      "id": "AC09",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Miễn không điểm: có TC, không vào mẫu số ĐTB",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "tc": 4,
+        "N": 0
+      },
+      "actual": {
+        "tc": 4,
+        "N": 0
+      }
+    },
+    {
+      "id": "AC10",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Bộ 6 HK: tính độc lập TC, ĐTBTL và ĐTB",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "tc": 45,
+        "N": 45,
+        "sum": 325.7,
+        "avg": 7.2378,
+        "all": 6.5151
+      },
+      "actual": {
+        "tc": 45,
+        "N": 45,
+        "sum": 325.7,
+        "avg": 7.2378,
+        "all": 6.5151
+      }
+    },
+    {
+      "id": "AC11",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Bộ 6 HK: ĐTB và tích lũy đến HK1",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "avg": 6.9435,
+        "cum": 7.7737
+      },
+      "actual": {
+        "avg": 6.9435,
+        "cum": 7.7737
+      }
+    },
+    {
+      "id": "AC12",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Bộ 6 HK: ĐTB và tích lũy đến HK2",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "avg": 6.25,
+        "cum": 7.0771
+      },
+      "actual": {
+        "avg": 6.25,
+        "cum": 7.0771
+      }
+    },
+    {
+      "id": "AC13",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Bộ 6 HK: ĐTB và tích lũy đến HK3",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "avg": 5.58,
+        "cum": 7.1205
+      },
+      "actual": {
+        "avg": 5.58,
+        "cum": 7.1205
+      }
+    },
+    {
+      "id": "AC14",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Bộ 6 HK: ĐTB và tích lũy đến HK4",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "avg": 4.4667,
+        "cum": 7.0854
+      },
+      "actual": {
+        "avg": 4.4667,
+        "cum": 7.0854
+      }
+    },
+    {
+      "id": "AC15",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Bộ 6 HK: ĐTB và tích lũy đến HK5",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "avg": 4,
+        "cum": 7.0854
+      },
+      "actual": {
+        "avg": 4,
+        "cum": 7.0854
+      }
+    },
+    {
+      "id": "AC16",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Bộ 6 HK: ĐTB và tích lũy đến HK6",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "avg": 8.8,
+        "cum": 7.2378
+      },
+      "actual": {
+        "avg": 8.8,
+        "cum": 7.2378
+      }
+    },
+    {
+      "id": "AC17",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Mốc xếp loại 9",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": "Xuất sắc",
+      "actual": "Xuất sắc"
+    },
+    {
+      "id": "AC18",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Mốc xếp loại 8.99",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": "Giỏi",
+      "actual": "Giỏi"
+    },
+    {
+      "id": "AC19",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Mốc xếp loại 8",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": "Giỏi",
+      "actual": "Giỏi"
+    },
+    {
+      "id": "AC20",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Mốc xếp loại 7.99",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": "Khá",
+      "actual": "Khá"
+    },
+    {
+      "id": "AC21",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Mốc xếp loại 7",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": "Khá",
+      "actual": "Khá"
+    },
+    {
+      "id": "AC22",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Mốc xếp loại 6.99",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": "Trung bình",
+      "actual": "Trung bình"
+    },
+    {
+      "id": "AC23",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Mốc xếp loại 5",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": "Trung bình",
+      "actual": "Trung bình"
+    },
+    {
+      "id": "AC24",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Mốc xếp loại 4.99",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": "Yếu",
+      "actual": "Yếu"
+    },
+    {
+      "id": "AC25",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Mốc xếp loại 4",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": "Yếu",
+      "actual": "Yếu"
+    },
+    {
+      "id": "AC26",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Mốc xếp loại 3.99",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": "Kém",
+      "actual": "Kém"
+    },
+    {
+      "id": "AC27",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Tín chỉ raw vượt khối: vẫn đủ 138 nhưng không cắt mẫu số điểm",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "raw": 142,
+        "tc": 138,
+        "N": 142
+      },
+      "actual": {
+        "raw": 142,
+        "tc": 138,
+        "N": 142
+      }
+    },
+    {
+      "id": "AC28",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Lưu thông tin môn đã đạt ngoài kế hoạch không làm mất TC",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 4,
+      "actual": 4
+    },
+    {
+      "id": "AC29",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "HK sau không làm đổi tích lũy HK1",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 6,
+      "actual": 6
+    },
+    {
+      "id": "AC30",
+      "group": "Tín chỉ và điểm trung bình mở rộng",
+      "name": "Xếp loại dữ liệu rỗng khác điểm 0",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "GR01",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Bộ đủ hợp lệ: 56/38/34/10 và đủ điều kiện phụ",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB01",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: MTH00021",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB02",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: MTH00045",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB03",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: CSC00009",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB04",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: CSC10013",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB05",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: MTH00022",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB06",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: MTH00035",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB07",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: CSC10004",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB08",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: MTH00044",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB09",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: MTH00050",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB10",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: CSC10003",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB11",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: CSC10008",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB12",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: CSC10015",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB13",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: CSC10006",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB14",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: CSC10009",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB15",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: CSC10007",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB16",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: CSC14003",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB17",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: CSC10011",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB18",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: BAA00101",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB19",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: BAA00102",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB20",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: BAA00103",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB21",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: BAA00104",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB22",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: BAA00003",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "BB23",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Báo đúng HP bắt buộc thiếu: BAA00004",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "GR02",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Đủ tổng nhưng thiếu nhóm con KHXH",
+      "method": "Node VM, original application functions/controllers",
+      "status": "FAIL",
+      "expected": false,
+      "actual": true,
+      "error": "Expected values to be strictly deep-equal:\n\ntrue !== false\n"
+    },
+    {
+      "id": "GR03",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Đủ tổng nhưng thiếu nhóm con Toán tự chọn",
+      "method": "Node VM, original application functions/controllers",
+      "status": "FAIL",
+      "expected": false,
+      "actual": true,
+      "error": "Expected values to be strictly deep-equal:\n\ntrue !== false\n"
+    },
+    {
+      "id": "GR04",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Đủ tổng nhưng thiếu nhóm con KHTN",
+      "method": "Node VM, original application functions/controllers",
+      "status": "FAIL",
+      "expected": false,
+      "actual": true,
+      "error": "Expected values to be strictly deep-equal:\n\ntrue !== false\n"
+    },
+    {
+      "id": "GR05",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Đủ tổng nhưng thiếu nhóm con Môi trường",
+      "method": "Node VM, original application functions/controllers",
+      "status": "FAIL",
+      "expected": false,
+      "actual": true,
+      "error": "Expected values to be strictly deep-equal:\n\ntrue !== false\n"
+    },
+    {
+      "id": "GR06",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Đủ 34 TC CN nhưng thiếu tối thiểu 16 TC nhóm 7.2.2.1",
+      "method": "Node VM, original application functions/controllers",
+      "status": "FAIL",
+      "expected": false,
+      "actual": true,
+      "error": "Expected values to be strictly deep-equal:\n\ntrue !== false\n"
+    },
+    {
+      "id": "GR07",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Tự chọn tự do không bù được nhóm 7.2.2.2 còn thiếu",
+      "method": "Node VM, original application functions/controllers",
+      "status": "FAIL",
+      "expected": false,
+      "actual": true,
+      "error": "Expected values to be strictly deep-equal:\n\ntrue !== false\n"
+    },
+    {
+      "id": "GR08",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Phương án tốt nghiệp CSC10252",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "GR09",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Phương án tốt nghiệp CSC10204+CSC18105",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "GR10",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Phương án tốt nghiệp CSC10204+CSC15012",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "GR11",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Phương án tốt nghiệp CSC10204+CSC16107",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "GR12",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Phương án tốt nghiệp CSC10204",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "GR13",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Phương án tốt nghiệp CSC18105",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "GR14",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Phương án tốt nghiệp CSC18105+CSC15012+CSC16107",
+      "method": "Node VM, original application functions/controllers",
+      "status": "FAIL",
+      "expected": false,
+      "actual": true,
+      "error": "Expected values to be strictly deep-equal:\n\ntrue !== false\n"
+    },
+    {
+      "id": "GR15",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Một khối thừa không che khối khác thiếu",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "EX1",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Thiếu riêng điều kiện phụ gdtc1",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "EX2",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Thiếu riêng điều kiện phụ gdtc2",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "EX3",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Thiếu riêng điều kiện phụ gdqp",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "EX4",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "Thiếu riêng điều kiện phụ ngoai",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "GR16",
+      "group": "Cấu trúc CTĐT và môn còn thiếu",
+      "name": "BB chưa học bỏ khỏi kế hoạch vẫn phải báo thiếu",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "ST01",
+      "group": "Lưu, xuất nhập và lỗi dữ liệu",
+      "name": "Từ chối đầu vào sai cấp gốc 01",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "ST02",
+      "group": "Lưu, xuất nhập và lỗi dữ liệu",
+      "name": "Từ chối đầu vào sai cấp gốc 02",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "ST03",
+      "group": "Lưu, xuất nhập và lỗi dữ liệu",
+      "name": "Từ chối đầu vào sai cấp gốc 03",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "ST04",
+      "group": "Lưu, xuất nhập và lỗi dữ liệu",
+      "name": "Từ chối đầu vào sai cấp gốc 04",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "ST05",
+      "group": "Lưu, xuất nhập và lỗi dữ liệu",
+      "name": "Từ chối đầu vào sai cấp gốc 05",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": false,
+      "actual": false
+    },
+    {
+      "id": "ST06",
+      "group": "Lưu, xuất nhập và lỗi dữ liệu",
+      "name": "Nhập JSON hỏng giữ dữ liệu cũ",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "ST07",
+      "group": "Lưu, xuất nhập và lỗi dữ liệu",
+      "name": "Nhập courses=[] bị từ chối và giữ dữ liệu cũ",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 8,
+      "actual": 8
+    },
+    {
+      "id": "ST08",
+      "group": "Lưu, xuất nhập và lỗi dữ liệu",
+      "name": "Lưu/tải đầy đủ trường và giá trị 0, false, null",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "ST09",
+      "group": "Lưu, xuất nhập và lỗi dữ liệu",
+      "name": "Export tạo JSON chứa đúng toàn bộ trạng thái",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "ST10",
+      "group": "Lưu, xuất nhập và lỗi dữ liệu",
+      "name": "Nhập thay thế không giữ lại dữ liệu dư từ bộ cũ",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "ST11",
+      "group": "Lưu, xuất nhập và lỗi dữ liệu",
+      "name": "Nhập hợp lệ rồi tải lại vẫn giữ dữ liệu",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "ST12",
+      "group": "Lưu, xuất nhập và lỗi dữ liệu",
+      "name": "Lỗi ghi phải được thông báo thay vì nuốt lỗi",
+      "method": "Node VM, original application functions/controllers",
+      "status": "FAIL",
+      "expected": true,
+      "actual": false,
+      "error": "Expected values to be strictly deep-equal:\n\nfalse !== true\n"
+    },
+    {
+      "id": "ST13",
+      "group": "Lưu, xuất nhập và lỗi dữ liệu",
+      "name": "Nhập khi ghi thất bại không được báo thành công",
+      "method": "Node VM, original application functions/controllers",
+      "status": "FAIL",
+      "expected": false,
+      "actual": true,
+      "error": "Expected values to be strictly deep-equal:\n\ntrue !== false\n"
+    },
+    {
+      "id": "ST14",
+      "group": "Lưu, xuất nhập và lỗi dữ liệu",
+      "name": "Hai tab: tab cũ đóng không ghi đè điểm mới",
+      "method": "Node VM, original application functions/controllers",
+      "status": "FAIL",
+      "expected": 8,
+      "actual": 6,
+      "error": "Expected values to be strictly deep-equal:\n\n6 !== 8\n"
+    },
+    {
+      "id": "ST15",
+      "group": "Lưu, xuất nhập và lỗi dữ liệu",
+      "name": "Dữ liệu lưu hỏng: không tự ghi đè bản cần phục hồi khi đóng",
+      "method": "Node VM, original application functions/controllers",
+      "status": "FAIL",
+      "expected": true,
+      "actual": false,
+      "error": "Expected values to be strictly deep-equal:\n\nfalse !== true\n"
+    },
+    {
+      "id": "ST16",
+      "group": "Lưu, xuất nhập và lỗi dữ liệu",
+      "name": "Điều kiện phụ chuỗi false không được coi là đã đạt",
+      "method": "Node VM, original application functions/controllers",
+      "status": "FAIL",
+      "expected": false,
+      "actual": true,
+      "error": "Expected values to be strictly deep-equal:\n\ntrue !== false\n"
+    },
+    {
+      "id": "ST17",
+      "group": "Lưu, xuất nhập và lỗi dữ liệu",
+      "name": "Học kỳ boolean trong lịch sử bị loại",
+      "method": "Node VM, original application functions/controllers",
+      "status": "FAIL",
+      "expected": 0,
+      "actual": 1,
+      "error": "Expected values to be strictly deep-equal:\n\n1 !== 0\n"
+    },
+    {
+      "id": "ST18",
+      "group": "Lưu, xuất nhập và lỗi dữ liệu",
+      "name": "Hủy chọn file không đổi dữ liệu",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "ST19",
+      "group": "Lưu, xuất nhập và lỗi dữ liệu",
+      "name": "Lỗi đọc tệp có phản hồi rõ ràng",
+      "method": "Node VM, original application functions/controllers",
+      "status": "FAIL",
+      "expected": true,
+      "actual": false,
+      "error": "Expected values to be strictly deep-equal:\n\nfalse !== true\n"
+    },
+    {
+      "id": "ST20",
+      "group": "Lưu, xuất nhập và lỗi dữ liệu",
+      "name": "Mở dữ liệu localStorage cũ bị loại lịch phải báo cho người dùng",
+      "method": "Node VM, original application functions/controllers",
+      "status": "FAIL",
+      "expected": true,
+      "actual": false,
+      "error": "Expected values to be strictly deep-equal:\n\nfalse !== true\n"
+    },
+    {
+      "id": "WF01",
+      "group": "Mô phỏng điểm mở rộng",
+      "name": "Cải thiện 6 → giả định 8: thay đóng góp cũ, không cộng đôi",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "avg": 8,
+        "tc": 4
+      },
+      "actual": {
+        "avg": 8,
+        "tc": 4
+      }
+    },
+    {
+      "id": "WF02",
+      "group": "Mô phỏng điểm mở rộng",
+      "name": "Cải thiện 6 → giả định 3: mất TC đạt, ĐTB gồm rớt là 3",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "tc": 0,
+        "all": 3
+      },
+      "actual": {
+        "tc": 0,
+        "all": 3
+      }
+    },
+    {
+      "id": "WF03",
+      "group": "Mô phỏng điểm mở rộng",
+      "name": "Mô phỏng không thay dữ liệu thật",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "WF04",
+      "group": "Mô phỏng điểm mở rộng",
+      "name": "Điểm giả định boolean bị loại",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": 0,
+      "actual": 0
+    },
+    {
+      "id": "WF05",
+      "group": "Mô phỏng điểm mở rộng",
+      "name": "Không có HK được chọn: yêu cầu chọn kỳ",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": "select-term",
+      "actual": "select-term"
+    },
+    {
+      "id": "WF06",
+      "group": "Mô phỏng điểm mở rộng",
+      "name": "Điểm giả định kỳ sau không tác động mục tiêu HK1",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "WF07",
+      "group": "Mô phỏng điểm mở rộng",
+      "name": "Mục tiêu bất khả thi được đánh dấu",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": true,
+      "actual": true
+    },
+    {
+      "id": "WF08",
+      "group": "Mô phỏng điểm mở rộng",
+      "name": "Dữ liệu đủ đạt mục tiêu: còn lại 0 TC",
+      "method": "Node VM, original application functions/controllers",
+      "status": "PASS",
+      "expected": {
+        "R": 0,
+        "done": true
+      },
+      "actual": {
+        "R": 0,
+        "done": true
+      }
+    }
+  ]
+}

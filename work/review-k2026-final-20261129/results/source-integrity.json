@@ -1,0 +1,142 @@
+[
+  {
+    "archive": "k2026-final.zip",
+    "file": "assets/icon-192.png",
+    "identical": true
+  },
+  {
+    "archive": "k2026-final.zip",
+    "file": "assets/icon-512.png",
+    "identical": true
+  },
+  {
+    "archive": "k2026-final.zip",
+    "file": "css/style.css",
+    "identical": true
+  },
+  {
+    "archive": "k2026-final.zip",
+    "file": "index.html",
+    "identical": true
+  },
+  {
+    "archive": "k2026-final.zip",
+    "file": "js/app.js",
+    "identical": true
+  },
+  {
+    "archive": "k2026-final.zip",
+    "file": "js/catalog.js",
+    "identical": true
+  },
+  {
+    "archive": "k2026-final.zip",
+    "file": "js/data.js",
+    "identical": true
+  },
+  {
+    "archive": "k2026-final.zip",
+    "file": "js/gpa.js",
+    "identical": true
+  },
+  {
+    "archive": "k2026-final.zip",
+    "file": "js/grading.js",
+    "identical": true
+  },
+  {
+    "archive": "k2026-final.zip",
+    "file": "js/pwa.js",
+    "identical": true
+  },
+  {
+    "archive": "k2026-final.zip",
+    "file": "js/storage.js",
+    "identical": true
+  },
+  {
+    "archive": "k2026-final.zip",
+    "file": "js/views.js",
+    "identical": true
+  },
+  {
+    "archive": "k2026-final.zip",
+    "file": "manifest.json",
+    "identical": true
+  },
+  {
+    "archive": "k2026-final.zip",
+    "file": "sw.js",
+    "identical": true
+  },
+  {
+    "archive": "k2026-v6-final.zip",
+    "file": "index.html",
+    "identical": true
+  },
+  {
+    "archive": "k2026-v6-final.zip",
+    "file": "manifest.json",
+    "identical": true
+  },
+  {
+    "archive": "k2026-v6-final.zip",
+    "file": "sw.js",
+    "identical": true
+  },
+  {
+    "archive": "k2026-v6-final.zip",
+    "file": "assets/icon-192.png",
+    "identical": true
+  },
+  {
+    "archive": "k2026-v6-final.zip",
+    "file": "assets/icon-512.png",
+    "identical": true
+  },
+  {
+    "archive": "k2026-v6-final.zip",
+    "file": "css/style.css",
+    "identical": true
+  },
+  {
+    "archive": "k2026-v6-final.zip",
+    "file": "js/app.js",
+    "identical": true
+  },
+  {
+    "archive": "k2026-v6-final.zip",
+    "file": "js/catalog.js",
+    "identical": true
+  },
+  {
+    "archive": "k2026-v6-final.zip",
+    "file": "js/data.js",
+    "identical": true
+  },
+  {
+    "archive": "k2026-v6-final.zip",
+    "file": "js/gpa.js",
+    "identical": true
+  },
+  {
+    "archive": "k2026-v6-final.zip",
+    "file": "js/grading.js",
+    "identical": true
+  },
+  {
+    "archive": "k2026-v6-final.zip",
+    "file": "js/pwa.js",
+    "identical": true
+  },
+  {
+    "archive": "k2026-v6-final.zip",
+    "file": "js/storage.js",
+    "identical": true
+  },
+  {
+    "archive": "k2026-v6-final.zip",
+    "file": "js/views.js",
+    "identical": true
+  }
+]

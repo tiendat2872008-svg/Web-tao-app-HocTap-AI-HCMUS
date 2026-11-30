@@ -1,0 +1,50 @@
+{
+  "date": "2026-11-29",
+  "basis": "80 tình huống cũ; mở rộng tín chỉ/ĐTB, CTĐT, lưu dữ liệu và mô phỏng",
+  "amendments": [
+    {
+      "ids": [
+        "I05",
+        "I06"
+      ],
+      "reason": "Chấp nhận cảnh báo/đánh dấu chuyển đổi qua Store.notes và migrated nếu người dùng được biết; không buộc tên thuộc tính migrationWarnings."
+    },
+    {
+      "ids": [
+        "I08"
+      ],
+      "reason": "Chấp nhận loại bỏ hoặc sửa về đúng khối kèm ghi chú; không buộc loại bỏ duy nhất."
+    },
+    {
+      "ids": [
+        "AC01-AC30",
+        "BB01-BB23",
+        "GR01-GR16",
+        "EX1-EX4"
+      ],
+      "reason": "Bổ sung công thức độc lập, từng môn BB, nhóm con và phương án tốt nghiệp."
+    },
+    {
+      "ids": [
+        "ST01-ST20"
+      ],
+      "reason": "Bổ sung nhập/xuất, toàn vẹn dữ liệu, lỗi ghi, đa tab, dữ liệu hỏng và kiểu dữ liệu."
+    },
+    {
+      "ids": [
+        "WF01-WF08"
+      ],
+      "reason": "Kiểm tra điểm thay thế, dữ liệu bất biến, phạm vi thời gian và mục tiêu bất khả thi."
+    }
+  ],
+  "sources": {
+    "QD1175": "https://www.fit.hcmus.edu.vn/vn/LinkClick.aspx?fileticket=0aFsa6RyXKQ%3D&mid=787&tabid=346",
+    "CTDT2025": "https://hcmus.edu.vn/wp-content/uploads/2026/04/CTDT-TTNT-2025.pdf",
+    "Unicode": "https://www.unicode.org/reports/tr15/",
+    "OWASP": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html",
+    "WebStorage": "https://html.spec.whatwg.org/multipage/webstorage.html",
+    "MDN": "https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage",
+    "ISTQB": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf"
+  },
+  "limits": "Đây là ca biên do đợt kiểm nghiệm xây dựng; không phải bộ testcase ẩn chính thức. Tách VM và trình duyệt; ca chưa chạy không tính đạt."
+}

@@ -1,0 +1,325 @@
+--- previous/css\style.css
++++ current/css\style.css
+@@ -368,3 +368,20 @@
+ @media(max-width:768px){.tcard tr.crow.hrow td:nth-child(8){display:none}}
+ /* Thông báo dài (ghi chú khi nhập file): rộng tối đa 640px, không tràn màn hình */
+ #toast{width:max-content;max-width:min(640px, calc(100vw - 32px));line-height:1.45}
++/* Cảnh báo không lưu được vào trình duyệt */
++#saveWarn{margin:0 0 12px;padding:10px 14px;border-radius:10px;border:1px solid #fca5a5;background:#fee2e2;color:#991b1b;font-weight:600}
++[data-theme=dark] #saveWarn{background:#3b1616;border-color:#7f1d1d;color:#fecaca}
++/* Chỉ báo ngoại tuyến */
++#netBadge{display:inline-block;margin-left:10px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;vertical-align:middle;white-space:nowrap}
++#netBadge[hidden]{display:none}
++[data-theme=dark] #netBadge{background:#3a2a0b;color:#fbbf24;border-color:#78350f}
++.net-note{font-size:12px}
++@media(max-width:768px){#netBadge{display:table;margin:3px 0 0;padding:1px 8px;font-size:11px}#netBadge[hidden]{display:none}}
++/* Màn vừa (769–1279 px): thanh tab xuống hàng riêng, rộng hết khung, các tab nằm ngang (cuộn ngang nếu thiếu chỗ) — tránh tab bị xếp dọc */
++@media(min-width:769px) and (max-width:1279px){
++  .top{flex-wrap:wrap;row-gap:6px}
++  .top .actions{margin-left:auto}
++  nav#tabs{order:3;flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
++  nav#tabs::-webkit-scrollbar{display:none}
++  nav#tabs button{flex:none;white-space:nowrap}
++}
+--- previous/js\app.js
++++ current/js\app.js
+@@ -1,9 +1,13 @@
+ // Điều phối: state, tab, sự kiện, lưu tự động
+ let S = Store.load();
++const startNotes = Store.notes.slice(), startIssue = Store.loadIssue;   // báo cho người dùng sau lần render đầu
+ const F = { q: '', sem: '', block: '' };            // bộ lọc CN-01
+ const W = { target: 7, assumed: {}, sem: '', scope: 'graduation', selectedScenario: '', scenarioName: '', shareOpen: false }; // sandbox CN-07
+ const M = { open: false, sem: 0, group: '', sub: '', q: '' }; // cửa sổ "Thêm học phần" (không lưu)
+-let tab = location.hash.slice(1) || 'dash';
++const isOffline = () => typeof navigator !== 'undefined' && navigator.onLine === false;
++const TABS = ['dash', 'courses', 'schedule', 'whatif', 'data'];
++const tabFromHash = () => { let h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) {} return TABS.includes(h) ? h : 'dash'; };   // # lạ / sai mã hóa → tab Tiến độ
++let tab = tabFromHash();
+ const $ = s => document.querySelector(s);
+ // Thông báo nhỏ; khi có `undo` thì kèm nút "Hoàn tác" (giữ 6 giây)
+ let toastTimer = null, undoSnap = null;
+@@ -18,7 +22,13 @@
+ // Thao tác xóa có thể hoàn tác: chụp lại dữ liệu trước khi xóa, bấm "Hoàn tác" để khôi phục
+ const undoable = (msg, fn) => { const snap = JSON.stringify(S); fn(); persist(); render(); undoSnap = snap; toast(msg, true); };
+ const doUndo = () => { if (!undoSnap) return; S = Store.fix(JSON.parse(undoSnap)); undoSnap = null; persist(); render(); toast('Đã hoàn tác'); };
+-const persist = () => Store.save(S);
++// Lưu ngay sau mỗi thao tác. Ghi thất bại (bộ nhớ đầy / bị chặn) → báo rõ, gợi ý Xuất JSON; không im lặng.
++let saveFailed = false;
++const persist = () => {
++  const ok = Store.save(S);
++  if (!ok && !saveFailed) toast('KHÔNG lưu được vào trình duyệt (bộ nhớ đầy hoặc bị chặn). Thay đổi chỉ còn trong trang này — hãy Xuất JSON để sao lưu.', false, 10000);
++  saveFailed = !ok; return ok;
++};
+ 
+ // ---- Danh sách trạng thái tự vẽ (có chấm màu) ----
+ let stBtn = null;
+@@ -105,6 +115,10 @@
+   closeStMenu();
+   const st = computeStats(S);
+   document.documentElement.dataset.theme = S.theme;
++  // Cảnh báo cố định khi lần lưu gần nhất thất bại (không để toast khác che mất)
++  let sw = $('#saveWarn');
++  if (saveFailed && !sw) { sw = Object.assign(document.createElement('div'), { id: 'saveWarn' }); sw.setAttribute('role', 'alert'); $('main').prepend(sw); }
++  if (sw) { sw.hidden = !saveFailed; sw.textContent = 'Chưa lưu được vào trình duyệt (bộ nhớ đầy hoặc bị chặn). Hãy Xuất JSON để giữ dữ liệu.'; }
+   $('#tab-dash').innerHTML = viewDash(S, st) + viewGpaTerms(S);
+   $('#tab-courses').innerHTML = viewCourses(S, F);
+   $('#tab-schedule').innerHTML = viewSchedule(S);
+@@ -243,6 +257,9 @@
+ const setMore = open => { const h = $('header.top'), b = $('#btnMore'); h.classList.toggle('menu-open', open); if (b) b.setAttribute('aria-expanded', open); };
+ document.addEventListener('click', e => {
+   const t = e.target;
++  // Liên kết tài liệu ngoài khi đang ngoại tuyến: báo trước thay vì mở trang lỗi của trình duyệt
++  const ext = t.closest && t.closest('a[target="_blank"]');
++  if (ext && isOffline()) { e.preventDefault(); return toast('Đang ngoại tuyến: tài liệu này cần kết nối mạng để mở', false, 4000); }
+   if (t.id === 'toastUndo') return doUndo();
+   if (t.closest('#btnMore')) return setMore(!$('header.top').classList.contains('menu-open'));
+   if (!t.closest('#actions') || t.closest('button,label')) setMore(false);
+@@ -280,6 +297,11 @@
+   else if (t.id === 'btnTheme' || t.id === 'btnTheme2') theme();
+   else if (t.id === 'btnExport' || t.id === 'btnExport2') doExport();
+   else if (t.id === 'btnReset' || t.id === 'btnReset2') doReset();
++  else if (t.id === 'btnBackup') {   // tải bản gốc được giữ lại khi dữ liệu hỏng / phải chuẩn hóa lúc mở
++    const b = Store.backup(); if (!b) return toast('Không có bản gốc được giữ lại');
++    const a = document.createElement('a'), url = URL.createObjectURL(new Blob([b.raw], { type: 'application/json' }));
++    a.href = url; a.download = 'k2026-ban-goc.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
++  }
+   else if (t.id === 'wReset') { W.assumed = {}; render(); }
+   else if (t.id === 'wfShare') openShareCard();
+   else if (t.id === 'wfDownloadCard') downloadSummaryCard();
+@@ -314,10 +336,17 @@
+   // Rời ô nhập: hiện lại đúng giá trị đã dùng để tính (điểm thử 0–10, mục tiêu 5–10)
+   if (d.as !== undefined) { const v = W.assumed[d.as]; t.value = v === '' || v === undefined ? '' : v; return; }
+   if (t.id === 'wgTarget') { t.value = W.target; return; }
+-  if (d.sc !== undefined) { const r = rec(d.sc), v = t.value === '' ? null : Math.min(10, Math.max(0, +t.value)); r.score = v; if (v !== null && !ATTEMPT[r.status]) r.status = 'done'; persist(); renderKeepFocus(); }
++  // Điểm / điểm mục tiêu: chỉ nhận số 0–10 (như khi nhập file). Giá trị sai (15, -3, chữ) bị TỪ CHỐI, giữ giá trị cũ, không tự kẹp.
++  const badScore = () => (t.validity && t.validity.badInput) || (t.value !== '' && !Grade.valid(t.value));
++  if ((d.sc !== undefined || d.tg !== undefined) && badScore()) {
++    const r = rec(d.sc !== undefined ? d.sc : d.tg);
++    t.value = d.sc !== undefined ? (Grade.hasCurrent(r) ? r.score : '') : (IMPROVE.hasTarget(r) ? r.target : '');
++    return toast('Điểm phải là số từ 0 đến 10 — giá trị vừa nhập không được lưu', false, 4000);
++  }
++  if (d.sc !== undefined) { const r = rec(d.sc), v = t.value === '' ? null : +t.value; r.score = v; if (v !== null && !ATTEMPT[r.status]) r.status = 'done'; persist(); renderKeepFocus(); }
+   else if (d.extra) { S.extras[d.extra] = t.checked; persist(); render(); }
+   else if (d.planSem !== undefined) moveCourse(d.planSem, t.value);
+-  else if (d.tg !== undefined) { const r = rec(d.tg); r.target = t.value === '' || !Number.isFinite(+t.value) ? null : Math.min(10, Math.max(0, Math.round(+t.value * 10) / 10)); persist(); renderKeepFocus(); }
++  else if (d.tg !== undefined) { const r = rec(d.tg); r.target = t.value === '' ? null : Math.round(+t.value * 10) / 10; persist(); renderKeepFocus(); }
+   else if (t.id === 'wSem') { W.sem = t.value; render(); }
+   else if (t.id === 'wgScope') { W.scope = t.value; refreshWhatifResults(); }
+   else if (t.id === 'wfScenario') {
+@@ -334,9 +363,12 @@
+       try { const d = JSON.parse(rd.result); if (!Store.validate(d)) throw 0; next = Store.fix({ ...Store.fresh(), ...d }); }
+       catch (x) { return toast('File không hợp lệ: cần file .json xuất từ ứng dụng K2026 (courses phải là đối tượng theo mã học phần)', false, 5000); }
+       const notes = Store.notes.slice();
+-      S = next; persist(); render();
++      // Ghi file nhập vào bộ nhớ trước; chỉ thay dữ liệu đang hiển thị và báo thành công khi ghi được
++      if (!Store.save(next)) return toast('Không lưu được dữ liệu nhập (bộ nhớ trình duyệt đầy hoặc bị chặn). Dữ liệu hiện tại được giữ nguyên.', false, 8000);
++      S = next; saveFailed = false; render();
+       toast(notes.length ? `Đã nhập dữ liệu. Lưu ý: ${notes.join('; ')}.` : 'Đã nhập dữ liệu', false, notes.length ? 9000 : 1800);
+     };
++    rd.onerror = rd.onabort = () => toast('Không đọc được tệp (tệp lỗi hoặc bị hủy). Dữ liệu hiện tại được giữ nguyên — hãy chọn lại tệp.', false, 6000);
+     rd.readAsText(f); t.value = '';
+   }
+ });
+@@ -383,7 +415,27 @@
+   } });
+ window.addEventListener('scroll', () => closeStMenu(), true);
+ window.addEventListener('resize', () => closeStMenu());
+-window.addEventListener('beforeunload', persist);
+-document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+-window.addEventListener('hashchange', () => { tab = location.hash.slice(1) || 'dash'; render(); });
++// Rời / ẩn trang: chỉ chốt ô đang nhập dở (vd. gõ điểm chưa bấm ra ngoài); KHÔNG ghi lại toàn bộ dữ liệu cũ của tab
++// → tab cũ đóng sau không ghi đè thay đổi của tab khác, dữ liệu lưu bị hỏng không bị ghi đè bằng dữ liệu trống.
++const commitActive = () => { const a = document.activeElement; if (a && a.matches && a.matches('input[data-sc], input[data-tg]')) a.dispatchEvent(new Event('change', { bubbles: true })); };
++window.addEventListener('beforeunload', commitActive);
++document.addEventListener('visibilitychange', () => { if (document.hidden) commitActive(); });
++// Tab khác vừa lưu → nạp lại dữ liệu mới nhất để các tab luôn đồng bộ
++window.addEventListener('storage', e => {
++  if (e.key !== KEY || e.newValue === null) return;
++  try { const d = JSON.parse(e.newValue); if (!Store.validate(d)) return; S = Store.fix(d); render(); toast('Đã cập nhật dữ liệu mới từ tab khác'); } catch (x) {}
++});
++window.addEventListener('hashchange', () => { tab = tabFromHash(); render(); });
++// Chỉ báo ngoại tuyến: ứng dụng vẫn chạy bằng dữ liệu lưu trên máy; chỉ các liên kết tài liệu ngoài cần mạng
++const netBadge = () => {
++  let b = $('#netBadge');
++  if (!b) { b = Object.assign(document.createElement('span'), { id: 'netBadge', textContent: 'Đang ngoại tuyến', title: 'Không có kết nối mạng. Ứng dụng vẫn chạy và lưu dữ liệu trên máy; chỉ liên kết tài liệu ngoài cần mạng.' }); b.setAttribute('role', 'status'); const brand = $('header.top .brand > div') || $('header.top .brand'); if (brand) brand.appendChild(b); }
++  b.hidden = !isOffline();
++};
++window.addEventListener('online', () => { netBadge(); toast('Đã có kết nối mạng'); });
++window.addEventListener('offline', () => { netBadge(); toast('Mất kết nối mạng — ứng dụng vẫn dùng được, dữ liệu lưu trên máy', false, 4000); });
+ render();
++netBadge();
++// Thông báo khi mở: dữ liệu lưu bị hỏng, hoặc đã được chuẩn hóa (bản gốc giữ ở tab Dữ liệu & Cấu hình)
++if (startIssue) toast(startIssue, false, 12000);
++else if (startNotes.length) toast(`Dữ liệu đã lưu được chuẩn hóa khi mở: ${startNotes.join('; ')}. Bản gốc được giữ ở tab Dữ liệu & Cấu hình.`, false, 12000);
+--- previous/js\grading.js
++++ current/js\grading.js
+@@ -169,7 +169,34 @@
+   // kể cả HP chưa được thêm vào bảng. Đủ số TC của khối chưa thay được HP bắt buộc.
+   const required = [...COURSES.filter(c => c.type === 'BB'), ...Object.values(CATALOG).filter(c => c.type === 'BB')];
+   o.missingBB = required.filter((c, i, a) => a.findIndex(x => x.id === c.id) === i && !Grade.accumulated(state.courses[c.id]));
++  o.structure = checkStructure(state);
+   return o;
++}
++
++// ---- Cơ cấu nhóm học phần tự chọn & phương án tốt nghiệp (QĐ 1175 Điều 17.3b: đủ số HP và tổng TC theo CTĐT) ----
++// Đủ tổng TC của khối chưa đủ để tốt nghiệp: từng nhóm lựa chọn phải đạt mức tối thiểu.
++// Mức của 7.1.2 / 7.1.3 / 7.2.3 theo CTĐT (ghi trong catalog.js); 7.2.2.1 ≥ 16 TC, 7.2.2.2 ≥ 8 TC (nhận phần dư của 7.2.2.1).
++const STRUCTURE = { r7221: 16, r7222: 8, toan: 4, khtn: 6, moitruong: 2, khxh: 2 };
++function checkStructure(state) {
++  const got = listCourses(state).filter(c => Grade.accumulated(state.courses[c.id]));
++  const tc = list => list.reduce((n, c) => n + c.tc, 0);
++  const inGroup = (g, test = () => true) => got.filter(c => c.added && c.group === g && test(c.id));
++  const has = (id, g) => got.some(c => c.id === id && (!g || c.group === g));
++  const items = [];
++  const need = (code, name, have, min) => items.push({ code, name, have, need: min, ok: have >= min, text: `${code} ${name}: ${have}/${min} TC` });
++  need('7.1.2', 'KHXH – Kinh tế – Kỹ năng', tc(inGroup('g712')), STRUCTURE.khxh);
++  need('7.1.3', 'Toán tự chọn', tc(inGroup('g713', id => /^MTH/.test(id))), STRUCTURE.toan);
++  need('7.1.3', 'Khoa học tự nhiên', tc(inGroup('g713', id => /^(CHE|BIO|PHY)/.test(id))), STRUCTURE.khtn);
++  need('7.1.3', 'Khoa học Trái đất – Môi trường', tc(inGroup('g713', id => /^(GEO|ENV)/.test(id))), STRUCTURE.moitruong);
++  const a7221 = tc(got.filter(c => !c.added && c.block === 'cn'));            // HP chuyên ngành trong lộ trình (mục 7.2.2.1)
++  need('7.2.2.1', 'Học phần chuyên ngành', a7221, STRUCTURE.r7221);
++  need('7.2.2.2', 'Tự chọn ngành/chuyên ngành (gồm phần dư 7.2.2.1)', Math.max(0, a7221 - STRUCTURE.r7221) + tc(inGroup('g7222')), STRUCTURE.r7222);
++  // 7.2.3: một trong 3 phương án hoàn chỉnh — không nhận cách ghép chỉ đủ tổng 10 TC
++  const pa3Parts = ['CSC18105', 'CSC15012', 'CSC16107'].filter(id => has(id, 'g723'));
++  const pa = has('CSC10251') ? 'Phương án 1' : has('CSC10252') ? 'Phương án 2' : has('CSC10204', 'g723') && pa3Parts.length ? 'Phương án 3' : '';
++  const paNote = pa ? pa : has('CSC10204', 'g723') ? 'thiếu 1 HP 4 TC của phương án 3' : pa3Parts.length ? 'thiếu Thực tập dự án tốt nghiệp (CSC10204) của phương án 3' : 'chưa hoàn thành phương án nào';
++  items.push({ code: '7.2.3', name: 'Phương án tốt nghiệp', ok: !!pa, text: `7.2.3 Tốt nghiệp: ${paNote}` });
++  return { items, missing: items.filter(x => !x.ok), ok: items.every(x => x.ok) };
+ }
+ 
+ // ---- CN-07: What-if (kết quả mô phỏng KHÔNG ghi vào dữ liệu thật) ----
+--- previous/js\storage.js
++++ current/js\storage.js
+@@ -2,6 +2,8 @@
+ const KEY = 'k2026-progress';
+ // Đối tượng ánh xạ (mã → dữ liệu): KHÔNG nhận mảng. Mảng gán thuộc tính theo mã sẽ mất khi JSON.stringify.
+ const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v);
++// Số nguyên thật (hoặc chuỗi chữ số): KHÔNG nhận true/false (vì +true === 1) hay chuỗi rỗng
++const isIntLike = v => (typeof v === 'number' && Number.isInteger(v)) || (typeof v === 'string' && /^\s*\d+\s*$/.test(v));
+ const Store = {
+   notes: [],   // ghi chú của lần chuẩn hóa gần nhất (mục bị đổi / bị bỏ) — hiện cho người dùng sau khi nhập file
+   fresh: () => ({ version: VERSION, totalCredits: TOTAL_TC, major: 'Trí tuệ nhân tạo', theme: 'light', courses: {}, extras: {}, schedule: [], added: [], planSem: {}, planExcluded: [], scenarios: [], semCount: MIN_SEM, savedAt: null }),
+@@ -59,15 +61,24 @@
+     if (badCampus) notes.push(`Bỏ ${badCampus} buổi học có cơ sở không hợp lệ`);
+     if (badTime) notes.push(`Bỏ ${badTime} buổi học có thứ / tiết không hợp lệ`);
+     if (badCourse) notes.push(`Bỏ ${badCourse} buổi học của học phần không có trong bảng`);
+-    // Điều kiện phụ: dữ liệu cũ chỉ có 1 ô GDTC → coi như đạt cả Thể dục 1 và 2
+-    if (s.extras.gdtc) { s.extras.gdtc1 = s.extras.gdtc1 ?? true; s.extras.gdtc2 = s.extras.gdtc2 ?? true; }
++    // Điều kiện phụ: chỉ nhận true/false. Chuỗi "true"/"false" được chuyển và báo; giá trị khác → chưa đạt (không dùng
++    // "tính đúng/sai" của chuỗi bất kỳ để công nhận hoàn thành). Khóa lạ bị bỏ.
++    const EXTRA_KEYS = [...EXTRAS.map(e => e[0]), 'gdtc'];
++    let badExtra = 0;
++    s.extras = Object.fromEntries(Object.entries(s.extras).filter(([k]) => EXTRA_KEYS.includes(k)).map(([k, v]) => {
++      if (typeof v === 'boolean') return [k, v];
++      badExtra++; return [k, v === 'true'];
++    }));
++    if (badExtra) notes.push(`${badExtra} điều kiện phụ không ở dạng true/false đã được chuẩn hóa (chỉ chuỗi "true" được coi là đạt)`);
++    // Dữ liệu cũ chỉ có 1 ô GDTC → coi như đạt cả Thể dục 1 và 2
++    if (s.extras.gdtc === true) { s.extras.gdtc1 = s.extras.gdtc1 ?? true; s.extras.gdtc2 = s.extras.gdtc2 ?? true; }
+     delete s.extras.gdtc;
+     // Lịch sử các lần học (học lại / học cải thiện): chỉ giữ điểm hợp lệ 0–10 và học kỳ hợp lệ
+-    let dupHist = 0;
++    let dupHist = 0, badHist = 0;
+     Object.values(s.courses).forEach(r => {
+       if (!r || typeof r !== 'object') return;
+       r.history = (Array.isArray(r.history) ? r.history : [])
+-        .filter(h => h && Grade.valid(h.score) && Number.isInteger(+h.sem) && +h.sem >= 1 && +h.sem <= MAX_SEM)
++        .filter(h => (isMap(h) && Grade.valid(h.score) && isIntLike(h.sem) && +h.sem >= 1 && +h.sem <= MAX_SEM) || (badHist++, false))
+         .map(h => ({ score: +h.score, sem: +h.sem, kind: h.kind === 'improve' ? 'improve' : 'retake' }))
+         .sort((a, b) => a.sem - b.sem)   // theo thứ tự thời gian → "lần học cuối" đúng
+         // Mỗi học kỳ chỉ có 1 lần học của một học phần: bản ghi trùng kỳ → giữ bản ghi sau cùng (tránh cộng trùng TC)
+@@ -81,6 +92,7 @@
+       // Điểm mục tiêu: chỉ giữ giá trị hợp lệ 0–10
+       if (r.target !== undefined && r.target !== null) r.target = Grade.valid(r.target) ? Grade.round1(+r.target) : null;
+     });
++    if (badHist) notes.push(`Bỏ ${badHist} lần học trước có điểm hoặc học kỳ không hợp lệ`);
+     if (dupHist) notes.push(`Bỏ ${dupHist} lần học trùng học kỳ (giữ bản ghi sau cùng)`);
+     // Lần học hiện tại phải ở SAU mọi lần học trước. File nhập sai thứ tự → dời lần hiện tại sang kỳ kế tiếp;
+     // nếu không còn kỳ để dời (đã ở MAX_SEM) thì bỏ các lần học trước không hợp lệ.
+@@ -112,14 +124,35 @@
+           id: String(x.id || `scenario-${i + 1}`), name: x.name.trim().slice(0, 48) || `Kịch bản ${i + 1}`,
+           target: Number.isFinite(+x.target) ? Math.min(10, Math.max(5, +x.target)) : 7,
+           scope: x.scope === 'semester' ? 'semester' : 'graduation',
+-          sem: Number.isInteger(+x.sem) && +x.sem >= 1 && +x.sem <= MAX_SEM ? +x.sem : '',
++          sem: isIntLike(x.sem) && +x.sem >= 1 && +x.sem <= MAX_SEM ? +x.sem : '',
+           assumed, savedAt: x.savedAt || null
+         };
+       });
+     return s;
+   },
+-  load() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.courses ? this.fix(s) : this.fresh(); } catch (e) { return this.fresh(); } },
+-  save(state) { state.savedAt = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} },
++  // Mở ứng dụng: đọc dữ liệu đã lưu. Dữ liệu hỏng hoặc phải chuẩn hóa → giữ bản gốc ở BACKUP_KEY trước khi bị ghi đè,
++  // và ghi lại vấn đề (loadIssue / notes) để giao diện báo cho người dùng.
++  loadIssue: '',
++  BACKUP_KEY: KEY + '-ban-goc',
++  load() {
++    this.loadIssue = ''; this.notes = [];
++    let raw;
++    try { raw = localStorage.getItem(KEY); } catch (e) { this.loadIssue = 'Trình duyệt đang chặn bộ nhớ cục bộ: dữ liệu sẽ không được lưu. Hãy dùng Xuất JSON để sao lưu.'; return this.fresh(); }
++    if (raw === null) return this.fresh();
++    let s = null; try { s = JSON.parse(raw); } catch (e) {}
++    if (!isMap(s) || !isMap(s.courses)) {
++      this.keepBackup(raw);
++      this.loadIssue = 'Dữ liệu đã lưu bị hỏng nên không đọc được. Bản gốc đã được giữ lại, có thể tải về ở tab Dữ liệu & Cấu hình.';
++      return this.fresh();
++    }
++    const fixed = this.fix(s);
++    if (this.notes.length) this.keepBackup(raw);
++    return fixed;
++  },
++  keepBackup(raw) { try { localStorage.setItem(this.BACKUP_KEY, JSON.stringify({ at: new Date().toISOString(), raw })); } catch (e) {} },
++  backup() { try { const b = JSON.parse(localStorage.getItem(this.BACKUP_KEY)); return isMap(b) && typeof b.raw === 'string' ? b : null; } catch (e) { return null; } },
++  // Trả về true nếu ghi được; false khi bộ nhớ đầy / bị chặn (QuotaExceededError, SecurityError)
++  save(state) { state.savedAt = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch (e) { return false; } },
+   export(state) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'student_k2026.json'; a.click(); URL.revokeObjectURL(a.href); },
+   saveScenario(state, input) {
+     const item = {
+--- previous/js\views.js
++++ current/js\views.js
+@@ -57,7 +57,9 @@
+     [st.tc >= TOTAL_TC, st.tc >= TOTAL_TC ? `Chuyên môn: đủ ${TOTAL_TC} TC` : `Chuyên môn: còn thiếu ${left} / ${TOTAL_TC} TC`],
+     [avgOk, !st.Nall ? 'ĐTB: chưa có điểm' : `ĐTB (gồm môn rớt) ${st.avgAll.toFixed(2)} ${avgOk ? '≥' : '&lt;'} ${AVG_MIN.toFixed(1)}`],
+     [!st.missingBB.length, !st.missingBB.length ? 'Học phần bắt buộc: đã đạt đủ'
+-      : `Học phần bắt buộc chưa đạt: ${st.missingBB.length} HP (${st.missingBB.slice(0, 5).map(c => esc(c.name)).join(', ')}${st.missingBB.length > 5 ? ', …' : ''})`],
++      : `<span title="${esc(st.missingBB.map(c => c.id + ' ' + c.name).join('\n'))}">Học phần bắt buộc chưa đạt: ${st.missingBB.length} HP (${st.missingBB.slice(0, 5).map(c => esc(c.name)).join(', ')}${st.missingBB.length > 5 ? ', …' : ''})</span>`],
++    [st.structure.ok, st.structure.ok ? 'Cơ cấu nhóm tự chọn và phương án tốt nghiệp: đủ'
++      : `Cơ cấu nhóm còn thiếu: ${st.structure.missing.map(x => esc(x.text)).join('; ')}`],
+     [!missEx.length, missEx.length ? `Điều kiện phụ: còn thiếu ${missEx.join(', ')}` : 'Điều kiện phụ: đã đủ'],
+     [st.blocks.tn >= BLOCKS.tn.tc, `Khối tốt nghiệp: ${st.blocks.tn} / ${BLOCKS.tn.tc} TC`]
+   ];
+@@ -162,7 +164,7 @@
+   const studying = all.filter(c => { const r = S.courses[c.id]; return r && (r.status === 'doing' || ((r.status === 'retake' || r.status === 'improve') && !Grade.hasCurrent(r))); });
+   const items = S.schedule.map((e, i) => ({ ...e, i })), clash = Sched.clashSet(S.schedule), cn = id => (all.find(c => c.id === id) || {}).name || id;
+   const scheduledBar = Math.min(100, Math.round(plan.plannedCredits / TOTAL_TC * 100));
+-  return `<div class="card plan-overview"><div class="row"><div><h3>Kế hoạch tín chỉ theo học kỳ</h3><span class="mut">Mặc định theo <a href="${CTDT_TTNT_2025.url}" target="_blank" rel="noopener">${CTDT_TTNT_2025.title}</a>. Có thể điều chỉnh để lập kế hoạch cá nhân.</span></div><b>${plan.plannedCredits} / ${TOTAL_TC} TC</b></div>
++  return `<div class="card plan-overview"><div class="row"><div><h3>Kế hoạch tín chỉ theo học kỳ</h3><span class="mut">Mặc định theo <a href="${CTDT_TTNT_2025.url}" target="_blank" rel="noopener" title="Tài liệu trên website Trường — cần kết nối mạng">${CTDT_TTNT_2025.title}</a> <span class="mut net-note">(cần mạng)</span>. Có thể điều chỉnh để lập kế hoạch cá nhân.</span></div><b>${plan.plannedCredits} / ${TOTAL_TC} TC</b></div>
+     <div class="dbar"><i style="width:${scheduledBar}%"></i></div><p class="mut">Đã xếp ${plan.plannedCredits} TC · yêu cầu tốt nghiệp ${TOTAL_TC} TC. Ngưỡng tải học kỳ trong ứng dụng: ${PLAN_LIMITS.recommended} TC khuyến nghị, ${PLAN_LIMITS.maximum} TC trần tham khảo. Cảnh báo vàng về học phần học trước chỉ là gợi ý, không phải điều kiện đăng ký; ${CTDT_TTNT_2025.note}</p></div>
+     ${unplanned}${semesterCards}
+     <div class="card"><h3>Lịch học trong tuần</h3>${studying.length ? '' : '<p class="mut">Chưa có môn "Đang học". Đặt trạng thái ở tab Học phần trước.</p>'}<div class="sform">
+@@ -282,12 +284,13 @@
+ function viewData(S) {   // CN-04 + CN-05
+   return `<div class="card"><h3>Quản lý dữ liệu cá nhân</h3><p class="mut">Dữ liệu lưu trên thiết bị của bạn, không cần kết nối mạng.</p>
+   <div class="grid"><div class="card"><span class="mut">Tín chỉ tích lũy</span><br><b>${computeStats(S).tc} / ${TOTAL_TC} TC</b></div><div class="card"><span class="mut">Học phần đã lưu</span><br><b>${Object.keys(S.courses).length} môn</b></div>
+-  <div class="card"><span class="mut">Dung lượng</span><br><b>${Store.size()} KB</b></div><div class="card"><span class="mut">Sao lưu gần nhất</span><br><b>${S.savedAt ? new Date(S.savedAt).toLocaleString('vi-VN') : 'Chưa có'}</b></div></div></div>
+-  <div class="grid"><div class="card"><h3>Nguồn lộ trình</h3><p class="mut"><a href="${CTDT_TTNT_2025.url}" target="_blank" rel="noopener">${CTDT_TTNT_2025.title}</a>. ${CTDT_TTNT_2025.note}</p></div>
+-  <div class="card"><h3>Gợi ý học phần học trước</h3><p class="mut"><a href="${STUDY_GUIDANCE_SOURCE.url}" target="_blank" rel="noopener">${STUDY_GUIDANCE_SOURCE.title}</a>. ${STUDY_GUIDANCE_SOURCE.note}</p></div>
++  <div class="card"><span class="mut">Dung lượng</span><br><b>${Store.size()} KB</b></div><div class="card"><span class="mut">Lưu trên trình duyệt gần nhất</span><br><b>${S.savedAt ? new Date(S.savedAt).toLocaleString('vi-VN') : 'Chưa có'}</b></div></div></div>
++  <div class="grid"><div class="card"><h3>Nguồn lộ trình</h3><p class="mut"><a href="${CTDT_TTNT_2025.url}" target="_blank" rel="noopener" title="Tài liệu trên website Trường — cần kết nối mạng">${CTDT_TTNT_2025.title}</a> <span class="mut net-note">(cần mạng)</span>. ${CTDT_TTNT_2025.note}</p></div>
++  <div class="card"><h3>Gợi ý học phần học trước</h3><p class="mut"><a href="${STUDY_GUIDANCE_SOURCE.url}" target="_blank" rel="noopener" title="Tài liệu trên website Trường — cần kết nối mạng">${STUDY_GUIDANCE_SOURCE.title}</a> <span class="mut net-note">(cần mạng)</span>. ${STUDY_GUIDANCE_SOURCE.note}</p></div>
+   <div class="card"><h3>Chế độ giao diện</h3><p class="mut">Sáng (Navy / Slate Gray) hoặc tối (Dark Slate).</p><button class="pill" id="btnTheme2">Đổi giao diện</button></div>
+   <div class="card"><h3>Xuất dữ liệu</h3><p class="mut">Tải file student_k2026.json về máy.</p><button class="pill" id="btnExport2">Tải file .json</button></div>
+   <div class="card"><h3>Nhập dữ liệu</h3><p class="mut">Khôi phục từ file sao lưu. Nhập sẽ <b>ghi đè toàn bộ</b> dữ liệu hiện tại — xem hướng dẫn bên dưới.</p><label class="btn" for="fileImport">Chọn file .json</label></div>
++  ${Store.backup() ? `<div class="card"><h3>Bản gốc trước khi chuẩn hóa</h3><p class="mut">Dữ liệu lưu ngày ${new Date(Store.backup().at).toLocaleString('vi-VN')} bị hỏng hoặc phải sửa khi mở ứng dụng. Bản gốc được giữ lại để bạn tự kiểm tra hoặc khôi phục.</p><button class="pill" id="btnBackup">Tải bản gốc</button></div>` : ''}
+   <div class="card"><h3>Đặt lại dữ liệu</h3><p class="mut">Xóa toàn bộ điểm đã nhập. Có thể bấm Hoàn tác ngay sau đó.</p><button class="pill danger" id="btnReset2">Đặt lại dữ liệu</button></div></div>
+   <div class="card jsonguide"><h3>Hướng dẫn file sao lưu .json</h3>
+     <ol>
+--- previous/sw.js
++++ current/sw.js
+@@ -1,5 +1,5 @@
+ // Bump CACHE_NAME when publishing a new app shell so installed copies refresh assets.
+-const CACHE_NAME = 'k2026-app-shell-v18';
++const CACHE_NAME = 'k2026-app-shell-v22';
+ const CACHE_PREFIX = 'k2026-app-shell-';
+ const APP_SHELL = [
+   'index.html',

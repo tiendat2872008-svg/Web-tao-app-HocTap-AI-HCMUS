@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm thử 5.2 – K2026</title>
+<style>
+  :root { --bg:#f4f6fa; --card:#fff; --ink:#172033; --mut:#5b6578; --line:#dfe4ec; --acc:#1d4ed8; --ok:#15803d; --okbg:#dcfce7; --no:#b91c1c; --nobg:#fee2e2; --wn:#92400e; --wnbg:#fef3c7; --head:#eef2f8; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0f1522; --card:#171f2f; --ink:#e6ebf3; --mut:#9aa6ba; --line:#2a3447; --acc:#7aa2ff; --ok:#4ade80; --okbg:#12341f; --no:#f87171; --nobg:#3b1616; --wn:#fbbf24; --wnbg:#3a2a0b; --head:#1d2638; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { max-width:1180px; margin:0 auto; padding:32px 16px 56px; }
+  h1 { font-size:26px; margin:0 0 4px; line-height:1.3; }
+  h2 { font-size:19px; margin:36px 0 6px; }
+  h3 { font-size:16px; margin:0 0 6px; }
+  .sub { color:var(--mut); margin:0 0 24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
+  .grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); }
+  .stat .k { color:var(--mut); font-size:13px; }
+  .stat .n { font-size:30px; font-weight:700; line-height:1.2; margin-top:4px; }
+  .stat .n small { font-size:15px; color:var(--mut); font-weight:600; }
+  .stat.main { border-color:var(--ok); }
+  .stat.main .n { color:var(--ok); }
+  .note { margin-top:14px; border-left:4px solid var(--wn); background:var(--wnbg); border-radius:8px; padding:12px 16px; }
+  .note b { color:var(--wn); }
+  .meta { display:grid; grid-template-columns:max-content 1fr; gap:6px 18px; font-size:14px; }
+  .meta dt { color:var(--mut); }
+  .meta dd { margin:0; overflow-wrap:anywhere; }
+  code { font-family:Consolas, "Cascadia Mono", monospace; font-size:13px; }
+  .gdesc { color:var(--mut); margin:0 0 12px; max-width:880px; }
+  .tw { overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--card); }
+  table { border-collapse:collapse; width:100%; min-width:900px; }
+  th, td { text-align:left; vertical-align:top; padding:10px 12px; border-bottom:1px solid var(--line); }
+  th { background:var(--head); font-size:13px; color:var(--mut); font-weight:600; position:sticky; top:0; }
+  tr:last-child td { border-bottom:0; }
+  tr.bad td { background:var(--nobg); }
+  td.id { font-family:Consolas, monospace; font-size:13px; white-space:nowrap; font-weight:600; }
+  .nm { font-weight:600; }
+  .in { color:var(--mut); font-size:13px; margin-top:3px; }
+  td.basis { color:var(--mut); font-size:13px; width:22%; }
+  td.v { font-size:13.5px; width:15%; }
+  td.res { white-space:nowrap; width:96px; }
+  .pill { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:700; }
+  .pill.ok { color:var(--ok); background:var(--okbg); }
+  .pill.no { color:var(--no); background:var(--nobg); }
+  .fixed { font-size:12px; color:var(--wn); margin-top:4px; font-weight:600; }
+  .bars { display:grid; gap:10px; margin-top:6px; }
+  .bar { display:grid; grid-template-columns:minmax(0, 260px) 1fr 60px; gap:12px; align-items:center; font-size:14px; }
+  .track { height:10px; background:var(--head); border-radius:99px; overflow:hidden; }
+  .track i { display:block; height:100%; background:var(--ok); }
+  ul.lim { margin:6px 0 0; padding-left:20px; color:var(--mut); }
+  ul.lim li { margin:4px 0; }
+  footer { margin-top:40px; color:var(--mut); font-size:13px; }
+  @media (max-width:640px) { h1 { font-size:22px; } .bar { grid-template-columns:1fr 48px; } .bar .track { grid-column:1 / -1; grid-row:2; } .meta { grid-template-columns:1fr; } .meta dt { margin-top:6px; } }
+  @media print { body { background:#fff; } main { padding:0; } .tw { overflow:visible; } table { min-width:0; } th { position:static; } tr { break-inside:avoid; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>5.2. Kiểm tra tính đúng tín chỉ, điểm trung bình, môn còn thiếu</h1>
+  <p class="sub">Ứng dụng Quản lý Tiến độ Học tập K2026 · Ngành Trí tuệ nhân tạo · Ngày kiểm tra 29/11/2026</p>
+
+  <div class="grid">
+    <div class="card stat main"><div class="k">Tổng số ca đạt</div><div class="n">49/49 <small>100,0%</small></div></div>
+    <div class="card stat"><div class="k">5.2.1 Tính đúng tín chỉ</div><div class="n">15/15</div></div>
+    <div class="card stat"><div class="k">5.2.2 Tính đúng điểm trung bình</div><div class="n">26/26</div></div>
+    <div class="card stat"><div class="k">5.2.3 Môn / tín chỉ còn thiếu</div><div class="n">8/8</div></div>
+  </div>
+
+  <div class="note"><b>Lỗi phát hiện và đã sửa trong đợt kiểm tra:</b> trên bản nộp trước (48/49 ca đạt), ca <b>MT08</b> không đạt.
+    Sinh viên đủ 138 TC theo khối nhưng chưa học <i>Triết học Mác – Lênin</i> (học phần bắt buộc, được thay bằng một học phần tự chọn cùng khối) vẫn được báo "Đủ điều kiện".
+    Ứng dụng đã được bổ sung kiểm tra từng học phần bắt buộc (17 HP cố định loại BB và 6 HP mục 7.1.1). Bảng cảnh báo hiện thêm dòng "Học phần bắt buộc chưa đạt: … HP (tên học phần)".
+    Sau khi sửa, cả 49 ca đều đạt.</div>
+
+  <h2>Phạm vi và phương pháp</h2>
+  <div class="card">
+    <dl class="meta">
+      <dt>Đối tượng</dt><dd>Mã nguồn bản nộp <code>k2026-v6-final.zip</code> (57.332 byte), SHA256 <code>57B6484151B79153F950420D169F777AD3CCEA9AA3B227BABE23DB680B3BB27A</code></dd>
+      <dt>Cách chạy</dt><dd>Nạp nguyên 7 tệp JavaScript của ứng dụng vào Node.js v24.20.0 (VM), giả lập DOM. Gọi đúng các hàm ứng dụng dùng để hiển thị:
+        <code>computeStats</code>, <code>TermStats.compute</code>, <code>WHATIF.rank</code>, <code>viewDash</code>. Dữ liệu đi qua <code>Store.fix</code> như khi nhập file JSON.</dd>
+      <dt>Kết quả mong đợi</dt><dd>Tính độc lập bằng tay hoặc bằng công thức riêng trong bộ kiểm thử, không dùng hàm của ứng dụng.</dd>
+      <dt>Căn cứ</dt><dd>QĐ 1175/QĐ-KHTN ngày 24/09/2021 (Quy chế đào tạo trình độ đại học): Điều 11 (tính điểm học phần, làm tròn, ngưỡng đạt 5,0), Điều 13 (điểm miễn),
+        Điều 14 (học lại, cải thiện: điểm lần học cuối là điểm chính thức), Điều 15 (ĐTB, ĐTBTL, xếp loại). CTĐT TTNT khóa tuyển 2025: 138 TC gồm Đại cương 56, Cơ sở ngành 38, Chuyên ngành 34, Tốt nghiệp 10.</dd>
+      <dt>Đối chiếu giao diện</dt><dd>Các con số của bộ dữ liệu 6 học kỳ (DT07–DT10, MT01–MT05) đã được nạp vào ứng dụng bằng chức năng Nhập JSON trên trình duyệt và hiển thị khớp.</dd>
+    </dl>
+  </div>
+
+  <h2>Bộ dữ liệu 6 học kỳ dùng cho DT07–DT10, MT01–MT05</h2>
+  <p class="gdesc">14 học phần, có học lại, học cải thiện và điểm ở ngưỡng làm tròn. Điểm chính thức là điểm lần học cuối, đã làm tròn 1 chữ số.</p>
+  <div class="tw"><table>
+    <tr><th>Mã HP</th><th>Tên học phần</th><th>TC</th><th>Các lần học (HK: điểm)</th><th>Điểm chính thức</th><th>Kết quả</th></tr>
+    <tr><td class="id">MTH00021</td><td>Vi tích phân 1</td><td>4</td><td>HK1: 3.0 → HK2: 6.5</td><td><b>6.5</b></td><td>Đạt (học lại)</td></tr>
+    <tr><td class="id">MTH00045</td><td>Toán rời rạc</td><td>4</td><td>HK1: 8.0</td><td><b>8.0</b></td><td>Đạt</td></tr>
+    <tr><td class="id">CSC00009</td><td>Giới thiệu ngành TTNT</td><td>4</td><td>HK1: 7.25</td><td><b>7.3</b></td><td>Đạt (làm tròn)</td></tr>
+    <tr><td class="id">CSC10013</td><td>Cơ sở lập trình cho TTNT</td><td>4</td><td>HK1: 9.0</td><td><b>9.0</b></td><td>Đạt</td></tr>
+    <tr><td class="id">BAA00101</td><td>Triết học Mác – Lênin (tự thêm)</td><td>3</td><td>HK1: 7.5</td><td><b>7.5</b></td><td>Đạt</td></tr>
+    <tr><td class="id">MTH00022</td><td>Vi tích phân 2</td><td>4</td><td>HK2: 5.0</td><td><b>5.0</b></td><td>Đạt (ngưỡng)</td></tr>
+    <tr><td class="id">MTH00035</td><td>Đại số tuyến tính</td><td>4</td><td>HK2: 4.95</td><td><b>5.0</b></td><td>Đạt (làm tròn lên)</td></tr>
+    <tr><td class="id">CSC10004</td><td>Cấu trúc dữ liệu và giải thuật</td><td>4</td><td>HK2: 8.5 → HK3: 6.0</td><td><b>6.0</b></td><td>Đạt (cải thiện thấp hơn)</td></tr>
+    <tr><td class="id">MTH00044</td><td>Xác suất thống kê</td><td>4</td><td>HK3: 4.94</td><td><b>4.9</b></td><td>F (làm tròn xuống)</td></tr>
+    <tr><td class="id">MTH00050</td><td>Toán học tổ hợp</td><td>4</td><td>HK3: 7.0</td><td><b>7.0</b></td><td>Đạt</td></tr>
+    <tr><td class="id">CSC10003</td><td>Phương pháp lập trình hướng đối tượng</td><td>4</td><td>HK3: 10</td><td><b>10</b></td><td>Đạt</td></tr>
+    <tr><td class="id">CSC10008</td><td>Mạng máy tính</td><td>4</td><td>HK1: 7.0 → HK3: 0</td><td><b>0.0</b></td><td>F (cải thiện bị 0)</td></tr>
+    <tr><td class="id">CSC10009</td><td>Hệ thống máy tính</td><td>2</td><td>HK4: 6.4</td><td><b>6.4</b></td><td>Đạt</td></tr>
+    <tr><td class="id">CSC10015</td><td>Tư duy tính toán cho TTNT</td><td>4</td><td>HK4: 3.5 → HK5: 4.0 → HK6: 8.8</td><td><b>8.8</b></td><td>Đạt (học lại 2 lần)</td></tr>
+  </table></div>
+  <p class="gdesc" style="margin-top:10px">Tính tay: 12 học phần đạt, tổng 45 TC; Σ(điểm × TC) = 325,7, suy ra ĐTBTL = 325,7 / 45 = <b>7,2378</b> (hiển thị 7.24, xếp loại Khá).
+    ĐTB gồm môn rớt = 345,3 / 53 = <b>6,5151</b>. TC còn thiếu = 138 − 45 = <b>93</b>.</p>
+
+  
+  <h2>5.2.1 Tính đúng tín chỉ</h2>
+  <p class="gdesc">Tín chỉ tích lũy chỉ tính học phần đạt (≥ 5,0 sau làm tròn), mỗi học phần một lần, theo điểm chính thức; mỗi khối không vượt số TC quy định; GDTC, GDQP-AN tính riêng.</p>
+  <div class="tw"><table>
+    <tr><th>Mã</th><th>Nội dung và dữ liệu vào</th><th>Căn cứ / cách tính</th><th>Mong đợi</th><th>Thực tế</th><th>Kết quả</th></tr>
+        <tr class="">
+          <td class="id">TC01</td>
+          <td><div class="nm">Chưa nhập điểm</div><div class="in">Dữ liệu trống</div></td>
+          <td class="basis">Không có học phần đạt</td>
+          <td class="v">TC chuyên môn: <b>0</b><br>Hiện &quot;0 / 146 tín chỉ&quot;: <b>Có</b></td>
+          <td class="v">TC chuyên môn: <b>0</b><br>Hiện &quot;0 / 146 tín chỉ&quot;: <b>Có</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">TC02</td>
+          <td><div class="nm">Môn đạt đúng ngưỡng 5.0 được tích lũy</div><div class="in">MTH00021 (4 TC) = 5.0</div></td>
+          <td class="basis">QĐ 1175 Điều 11.4: điểm ≥ 5,0 là đạt</td>
+          <td class="v"><b>4</b></td>
+          <td class="v"><b>4</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">TC03</td>
+          <td><div class="nm">Môn 4.9 không được tích lũy</div><div class="in">MTH00021 (4 TC) = 4.9</div></td>
+          <td class="basis">Điều 11.4</td>
+          <td class="v"><b>0</b></td>
+          <td class="v"><b>0</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">TC04</td>
+          <td><div class="nm">Làm tròn 1 chữ số trước khi xét đạt</div><div class="in">MTH00021 = 4.95 → 5.0; MTH00045 = 4.94 → 4.9</div></td>
+          <td class="basis">Điều 11.1: làm tròn tới 1 chữ số thập phân</td>
+          <td class="v"><b>4</b></td>
+          <td class="v"><b>4</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">TC05</td>
+          <td><div class="nm">Học lại đạt chỉ cộng tín chỉ 1 lần</div><div class="in">MTH00021: HK1 = 3.0, học lại HK2 = 6.5</div></td>
+          <td class="basis">Điều 14.1a</td>
+          <td class="v"><b>4</b></td>
+          <td class="v"><b>4</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">TC06</td>
+          <td><div class="nm">Học cải thiện thấp hơn nhưng vẫn đạt</div><div class="in">CSC10004: 8.5 → cải thiện 6.0</div></td>
+          <td class="basis">Điều 14.2a: điểm lần cuối là chính thức</td>
+          <td class="v"><b>4</b></td>
+          <td class="v"><b>4</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">TC07</td>
+          <td><div class="nm">Học cải thiện bị rớt thì mất tín chỉ</div><div class="in">CSC10004: 8.5 → cải thiện 3.0</div></td>
+          <td class="basis">Điều 14.2a</td>
+          <td class="v"><b>0</b></td>
+          <td class="v"><b>0</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">TC08</td>
+          <td><div class="nm">Đang học cải thiện, chưa có điểm mới: giữ tín chỉ cũ</div><div class="in">CSC10004: 8.5 → cải thiện (chưa có điểm, trạng thái Đang học)</div></td>
+          <td class="basis">Điểm chính thức vẫn là lần trước</td>
+          <td class="v"><b>4</b></td>
+          <td class="v"><b>4</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">TC09</td>
+          <td><div class="nm">Đã xong không có điểm (miễn) được tích lũy nhưng không vào ĐTB</div><div class="in">MTH00021: Đã xong, không điểm</div></td>
+          <td class="basis">Điều 13.3: điểm M không tính vào ĐTB</td>
+          <td class="v">TC tích lũy: <b>4</b><br>TC tính ĐTB: <b>0</b></td>
+          <td class="v">TC tích lũy: <b>4</b><br>TC tính ĐTB: <b>0</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">TC10</td>
+          <td><div class="nm">Học phần 2 tín chỉ</div><div class="in">CSC10009 (2 TC) = 6.4</div></td>
+          <td class="basis">Số TC theo CTĐT</td>
+          <td class="v"><b>2</b></td>
+          <td class="v"><b>2</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">TC11</td>
+          <td><div class="nm">Học phần tự thêm được cộng vào đúng khối</div><div class="in">Thêm BAA00101 Triết học (3 TC, khối Đại cương) = 7.0</div></td>
+          <td class="basis">CTĐT mục 7.1.1</td>
+          <td class="v">TC tích lũy: <b>3</b><br>Khối Đại cương: <b>3</b></td>
+          <td class="v">TC tích lũy: <b>3</b><br>Khối Đại cương: <b>3</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">TC12</td>
+          <td><div class="nm">Khối vượt số TC quy định chỉ tính tối đa bằng quy định</div><div class="in">Khối Cơ sở ngành: đủ 10 môn (38 TC) + Toán: 7 môn khối Đại cương; thêm 15 môn KHTN tự chọn để Đại cương vượt 56</div></td>
+          <td class="basis">Mỗi khối chỉ tính đúng số TC yêu cầu</td>
+          <td class="v">Đại cương vượt 56: <b>Có</b><br>Đại cương được tính: <b>56</b><br>TC chuyên môn: <b>56</b></td>
+          <td class="v">Đại cương vượt 56: <b>Có</b><br>Đại cương được tính: <b>56</b><br>TC chuyên môn: <b>56</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">TC13</td>
+          <td><div class="nm">GDTC, GDQP-AN cộng vào tiến độ tổng, không vào TC chuyên môn</div><div class="in">Tick Thể dục 1, Thể dục 2, GDQP-AN; không có điểm môn nào</div></td>
+          <td class="basis">Điều 15.1c: không tính vào ĐTB</td>
+          <td class="v">TC chuyên môn: <b>0</b><br>Hiện &quot;8 / 146 tín chỉ&quot;: <b>Có</b><br>TC tính ĐTB: <b>0</b></td>
+          <td class="v">TC chuyên môn: <b>0</b><br>Hiện &quot;8 / 146 tín chỉ&quot;: <b>Có</b><br>TC tính ĐTB: <b>0</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">TC14</td>
+          <td><div class="nm">Bỏ môn khỏi kế hoạch không làm mất tín chỉ đã đạt</div><div class="in">MTH00021 = 8.0, sau đó &quot;Bỏ khỏi KH&quot;</div></td>
+          <td class="basis">Kế hoạch chỉ là dự kiến</td>
+          <td class="v"><b>4</b></td>
+          <td class="v"><b>4</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">TC15</td>
+          <td><div class="nm">Đủ 138 TC chuyên môn theo CTĐT</div><div class="in">Tất cả 23 HP cố định + 13 HP tự chọn (LLCT 14, KT-XH 2, Toán-KHTN 12, tự chọn CN 6, KLTN 10), điểm 7.0</div></td>
+          <td class="basis">CTĐT: 56 + 38 + 34 + 10 = 138</td>
+          <td class="v">TC chuyên môn: <b>138</b><br>Theo khối: <b>Đại cương 56 · Cơ sở ngành 38 · Chuyên ngành 34 · Tốt nghiệp 10</b><br>Hiện &quot;đủ 138 TC&quot;: <b>Có</b></td>
+          <td class="v">TC chuyên môn: <b>138</b><br>Theo khối: <b>Đại cương 56 · Cơ sở ngành 38 · Chuyên ngành 34 · Tốt nghiệp 10</b><br>Hiện &quot;đủ 138 TC&quot;: <b>Có</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+  </table></div>
+  <h2>5.2.2 Tính đúng điểm trung bình</h2>
+  <p class="gdesc">ĐTB và ĐTBTL theo công thức A = Σ(aᵢ·nᵢ)/Σnᵢ (Điều 15.2a), dùng điểm chính thức (lần học cuối, Điều 14) đã làm tròn 1 chữ số; ĐTBTL chỉ gồm học phần đạt; xếp loại theo Điều 15.2b.</p>
+  <div class="tw"><table>
+    <tr><th>Mã</th><th>Nội dung và dữ liệu vào</th><th>Căn cứ / cách tính</th><th>Mong đợi</th><th>Thực tế</th><th>Kết quả</th></tr>
+        <tr class="">
+          <td class="id">DT01</td>
+          <td><div class="nm">Chưa có điểm</div><div class="in">Dữ liệu trống</div></td>
+          <td class="basis">Không chia cho 0</td>
+          <td class="v">ĐTBTL: <b>0</b><br>Hiện &quot;chưa có điểm&quot;: <b>Có</b></td>
+          <td class="v">ĐTBTL: <b>0</b><br>Hiện &quot;chưa có điểm&quot;: <b>Có</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT02</td>
+          <td><div class="nm">Trung bình có trọng số tín chỉ</div><div class="in">MTH00021 (4 TC) = 8.0; CSC10009 (2 TC) = 5.0</div></td>
+          <td class="basis">Điều 15.2a: A = Σ(aᵢ·nᵢ) / Σnᵢ → (32 + 10) / 6 = 7.00</td>
+          <td class="v"><b>7</b></td>
+          <td class="v"><b>7</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT03</td>
+          <td><div class="nm">Môn rớt: không vào ĐTBTL nhưng vào ĐTB</div><div class="in">MTH00021 (4 TC) = 8.0; MTH00045 (4 TC) = 3.0</div></td>
+          <td class="basis">Điều 15.1: ĐTBTL chỉ gồm HP đã đạt; ĐTB gồm HP đã học</td>
+          <td class="v">ĐTBTL: <b>8</b><br>ĐTB gồm môn rớt: <b>5.5</b></td>
+          <td class="v">ĐTBTL: <b>8</b><br>ĐTB gồm môn rớt: <b>5.5</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT04</td>
+          <td><div class="nm">Làm tròn điểm học phần trước khi tính trung bình</div><div class="in">CSC00009 = 7.25 (→ 7.3); MTH00021 = 6.04 (→ 6.0)</div></td>
+          <td class="basis">Điều 11.1</td>
+          <td class="v"><b>6.65</b></td>
+          <td class="v"><b>6.65</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT05</td>
+          <td><div class="nm">Học cải thiện: dùng điểm lần cuối</div><div class="in">CSC10004: 8.5 → 6.0; MTH00021 = 8.0</div></td>
+          <td class="basis">Điều 14.2a, 15.1</td>
+          <td class="v"><b>7</b></td>
+          <td class="v"><b>7</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT06</td>
+          <td><div class="nm">Học lại: dùng điểm lần cuối, kể cả thấp hơn</div><div class="in">MTH00021: 4.0 → học lại 2.0; MTH00045 = 6.0</div></td>
+          <td class="basis">Điều 14.1a</td>
+          <td class="v">ĐTBTL: <b>6</b><br>ĐTB gồm môn rớt: <b>4</b></td>
+          <td class="v">ĐTBTL: <b>6</b><br>ĐTB gồm môn rớt: <b>4</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT07</td>
+          <td><div class="nm">ĐTBTL toàn khóa — bộ dữ liệu 6 học kỳ</div><div class="in">14 HP / 6 HK: 2 học lại, 2 cải thiện (1 rớt), 1 học lại 3 lần, điểm biên 4.95 / 4.94 / 7.25</div></td>
+          <td class="basis">Σ điểm chính thức × TC của HP đạt / Σ TC đạt = 325,7 / 45</td>
+          <td class="v">ĐTBTL: <b>7.2378</b><br>TC tính ĐTBTL: <b>45</b></td>
+          <td class="v">ĐTBTL: <b>7.2378</b><br>TC tính ĐTBTL: <b>45</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT08</td>
+          <td><div class="nm">ĐTB gồm môn rớt — bộ 6 học kỳ</div><div class="in">Như DT07</div></td>
+          <td class="basis">Điều 15.1a</td>
+          <td class="v"><b>6.5151</b></td>
+          <td class="v"><b>6.5151</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT09.1</td>
+          <td><div class="nm">ĐTB học kỳ 1 và ĐTB tích lũy đến hết HK1</div><div class="in">Như DT07</div></td>
+          <td class="basis">ĐTB HK: mọi lần học trong kỳ; ĐTBTL: điểm chính thức tại thời điểm đó</td>
+          <td class="v">ĐTB HK: <b>6.9435</b><br>ĐTBTL: <b>7.7737</b></td>
+          <td class="v">ĐTB HK: <b>6.9435</b><br>ĐTBTL: <b>7.7737</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT09.2</td>
+          <td><div class="nm">ĐTB học kỳ 2 và ĐTB tích lũy đến hết HK2</div><div class="in">Như DT07</div></td>
+          <td class="basis">ĐTB HK: mọi lần học trong kỳ; ĐTBTL: điểm chính thức tại thời điểm đó</td>
+          <td class="v">ĐTB HK: <b>6.25</b><br>ĐTBTL: <b>7.0771</b></td>
+          <td class="v">ĐTB HK: <b>6.25</b><br>ĐTBTL: <b>7.0771</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT09.3</td>
+          <td><div class="nm">ĐTB học kỳ 3 và ĐTB tích lũy đến hết HK3</div><div class="in">Như DT07</div></td>
+          <td class="basis">ĐTB HK: mọi lần học trong kỳ; ĐTBTL: điểm chính thức tại thời điểm đó</td>
+          <td class="v">ĐTB HK: <b>5.58</b><br>ĐTBTL: <b>7.1205</b></td>
+          <td class="v">ĐTB HK: <b>5.58</b><br>ĐTBTL: <b>7.1205</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT09.4</td>
+          <td><div class="nm">ĐTB học kỳ 4 và ĐTB tích lũy đến hết HK4</div><div class="in">Như DT07</div></td>
+          <td class="basis">ĐTB HK: mọi lần học trong kỳ; ĐTBTL: điểm chính thức tại thời điểm đó</td>
+          <td class="v">ĐTB HK: <b>4.4667</b><br>ĐTBTL: <b>7.0854</b></td>
+          <td class="v">ĐTB HK: <b>4.4667</b><br>ĐTBTL: <b>7.0854</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT09.5</td>
+          <td><div class="nm">ĐTB học kỳ 5 và ĐTB tích lũy đến hết HK5</div><div class="in">Như DT07</div></td>
+          <td class="basis">ĐTB HK: mọi lần học trong kỳ; ĐTBTL: điểm chính thức tại thời điểm đó</td>
+          <td class="v">ĐTB HK: <b>4</b><br>ĐTBTL: <b>7.0854</b></td>
+          <td class="v">ĐTB HK: <b>4</b><br>ĐTBTL: <b>7.0854</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT09.6</td>
+          <td><div class="nm">ĐTB học kỳ 6 và ĐTB tích lũy đến hết HK6</div><div class="in">Như DT07</div></td>
+          <td class="basis">ĐTB HK: mọi lần học trong kỳ; ĐTBTL: điểm chính thức tại thời điểm đó</td>
+          <td class="v">ĐTB HK: <b>8.8</b><br>ĐTBTL: <b>7.2378</b></td>
+          <td class="v">ĐTB HK: <b>8.8</b><br>ĐTBTL: <b>7.2378</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT10</td>
+          <td><div class="nm">Hiển thị làm tròn 2 chữ số</div><div class="in">Như DT07 (ĐTBTL = 7,2378)</div></td>
+          <td class="basis">Dashboard hiện 7.24</td>
+          <td class="v">Hiện &quot;7.24 / 10&quot;: <b>Có</b></td>
+          <td class="v">Hiện &quot;7.24 / 10&quot;: <b>Có</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT11.1</td>
+          <td><div class="nm">Xếp loại ĐTB = 9</div><div class="in">ĐTB 9</div></td>
+          <td class="basis">Điều 15.2b (khóa tuyển từ 2021)</td>
+          <td class="v"><b>Xuất sắc</b></td>
+          <td class="v"><b>Xuất sắc</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT11.2</td>
+          <td><div class="nm">Xếp loại ĐTB = 8.99</div><div class="in">ĐTB 8.99</div></td>
+          <td class="basis">Điều 15.2b (khóa tuyển từ 2021)</td>
+          <td class="v"><b>Giỏi</b></td>
+          <td class="v"><b>Giỏi</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT11.3</td>
+          <td><div class="nm">Xếp loại ĐTB = 8</div><div class="in">ĐTB 8</div></td>
+          <td class="basis">Điều 15.2b (khóa tuyển từ 2021)</td>
+          <td class="v"><b>Giỏi</b></td>
+          <td class="v"><b>Giỏi</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT11.4</td>
+          <td><div class="nm">Xếp loại ĐTB = 7.99</div><div class="in">ĐTB 7.99</div></td>
+          <td class="basis">Điều 15.2b (khóa tuyển từ 2021)</td>
+          <td class="v"><b>Khá</b></td>
+          <td class="v"><b>Khá</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT11.5</td>
+          <td><div class="nm">Xếp loại ĐTB = 7</div><div class="in">ĐTB 7</div></td>
+          <td class="basis">Điều 15.2b (khóa tuyển từ 2021)</td>
+          <td class="v"><b>Khá</b></td>
+          <td class="v"><b>Khá</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT11.6</td>
+          <td><div class="nm">Xếp loại ĐTB = 6.99</div><div class="in">ĐTB 6.99</div></td>
+          <td class="basis">Điều 15.2b (khóa tuyển từ 2021)</td>
+          <td class="v"><b>Trung bình</b></td>
+          <td class="v"><b>Trung bình</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT11.7</td>
+          <td><div class="nm">Xếp loại ĐTB = 5</div><div class="in">ĐTB 5</div></td>
+          <td class="basis">Điều 15.2b (khóa tuyển từ 2021)</td>
+          <td class="v"><b>Trung bình</b></td>
+          <td class="v"><b>Trung bình</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT11.8</td>
+          <td><div class="nm">Xếp loại ĐTB = 4.99</div><div class="in">ĐTB 4.99</div></td>
+          <td class="basis">Điều 15.2b (khóa tuyển từ 2021)</td>
+          <td class="v"><b>Yếu</b></td>
+          <td class="v"><b>Yếu</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT11.9</td>
+          <td><div class="nm">Xếp loại ĐTB = 4</div><div class="in">ĐTB 4</div></td>
+          <td class="basis">Điều 15.2b (khóa tuyển từ 2021)</td>
+          <td class="v"><b>Yếu</b></td>
+          <td class="v"><b>Yếu</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT11.10</td>
+          <td><div class="nm">Xếp loại ĐTB = 3.99</div><div class="in">ĐTB 3.99</div></td>
+          <td class="basis">Điều 15.2b (khóa tuyển từ 2021)</td>
+          <td class="v"><b>Kém</b></td>
+          <td class="v"><b>Kém</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">DT12</td>
+          <td><div class="nm">Cảnh báo khi ĐTB gồm môn rớt dưới 5.0</div><div class="in">MTH00021 = 6.0; MTH00045 = 2.0</div></td>
+          <td class="basis">ĐTB = 4.00 &lt; 5.0</td>
+          <td class="v">Hiện &quot;4.00 &lt; 5.0&quot;: <b>Có</b></td>
+          <td class="v">Hiện &quot;4.00 &lt; 5.0&quot;: <b>Có</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+  </table></div>
+  <h2>5.2.3 Môn / tín chỉ còn thiếu</h2>
+  <p class="gdesc">Bảng &quot;Cảnh báo tốt nghiệp&quot; phải nêu đúng: số TC còn thiếu, tiến độ từng khối, học phần bắt buộc chưa đạt, môn F cần học lại, điều kiện phụ còn thiếu.</p>
+  <div class="tw"><table>
+    <tr><th>Mã</th><th>Nội dung và dữ liệu vào</th><th>Căn cứ / cách tính</th><th>Mong đợi</th><th>Thực tế</th><th>Kết quả</th></tr>
+        <tr class="">
+          <td class="id">MT01</td>
+          <td><div class="nm">Số TC chuyên môn còn thiếu</div><div class="in">Bộ 6 học kỳ (45 TC đạt)</div></td>
+          <td class="basis">138 − 45 = 93</td>
+          <td class="v">Hiện &quot;còn thiếu 93 / 138 TC&quot;: <b>Có</b></td>
+          <td class="v">Hiện &quot;còn thiếu 93 / 138 TC&quot;: <b>Có</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">MT02</td>
+          <td><div class="nm">Liệt kê môn điểm F cần học lại (gồm cả cải thiện bị rớt)</div><div class="in">Bộ 6 học kỳ</div></td>
+          <td class="basis">Xác suất thống kê (4.9) và Mạng máy tính (cải thiện 0)</td>
+          <td class="v"><b>Mạng máy tính, Xác suất thống kê</b></td>
+          <td class="v"><b>Mạng máy tính, Xác suất thống kê</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">MT03</td>
+          <td><div class="nm">Môn F đã học lại đạt không còn trong danh sách</div><div class="in">Bộ 6 học kỳ: Vi tích phân 1 (3 → 6.5), Tư duy tính toán (3.5 → 4 → 8.8)</div></td>
+          <td class="basis">Điều 14.1a</td>
+          <td class="v">Còn trong danh sách F: <b>Không</b></td>
+          <td class="v">Còn trong danh sách F: <b>Không</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">MT04</td>
+          <td><div class="nm">Liệt kê điều kiện phụ còn thiếu</div><div class="in">Tick Thể dục 1, GDQP-AN; thiếu Thể dục 2, Ngoại ngữ</div></td>
+          <td class="basis">Điều kiện tốt nghiệp</td>
+          <td class="v">Hiện đúng 2 mục còn thiếu: <b>Có</b></td>
+          <td class="v">Hiện đúng 2 mục còn thiếu: <b>Có</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">MT05</td>
+          <td><div class="nm">Tiến độ từng khối còn thiếu</div><div class="in">Bộ 6 học kỳ</div></td>
+          <td class="basis">Đại cương 27/56, Cơ sở ngành 18/38, Chuyên ngành 0/34, Tốt nghiệp 0/10</td>
+          <td class="v">Hiện đúng 4 khối: <b>Có</b></td>
+          <td class="v">Hiện đúng 4 khối: <b>Có</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">MT06</td>
+          <td><div class="nm">Đủ mọi điều kiện → &quot;Đủ điều kiện&quot;</div><div class="in">Như TC15 + đủ điều kiện phụ</div></td>
+          <td class="basis">Đủ 138 TC, ĐTB ≥ 5, đủ điều kiện phụ, khối TN 10/10, không môn F</td>
+          <td class="v">Hiện &quot;Đủ điều kiện&quot;: <b>Có</b><br>Số môn F: <b>0</b></td>
+          <td class="v">Hiện &quot;Đủ điều kiện&quot;: <b>Có</b><br>Số môn F: <b>0</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">MT07</td>
+          <td><div class="nm">Đủ 138 TC nhưng còn môn F → &quot;Chưa đủ điều kiện&quot;</div><div class="in">Như MT06, nhưng thêm 1 môn tự chọn bị F (MTH00052 = 3.0)</div></td>
+          <td class="basis">Môn F phải học lại hoặc thay thế</td>
+          <td class="v">Báo chưa đủ, nêu tên môn F: <b>Có</b></td>
+          <td class="v">Báo chưa đủ, nêu tên môn F: <b>Có</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span></td>
+        </tr>
+        <tr class="">
+          <td class="id">MT08</td>
+          <td><div class="nm">Đủ TC các khối nhưng thiếu học phần BẮT BUỘC → phải báo thiếu</div><div class="in">Như MT06, bỏ Triết học Mác – Lênin (BB, 3 TC), thay bằng Hóa đại cương 1 (TC, 3 TC) để khối Đại cương vẫn 56 TC</div></td>
+          <td class="basis">CTĐT: học phần BB phải hoàn thành; số TC đủ chưa đủ để tốt nghiệp</td>
+          <td class="v">TC chuyên môn: <b>138</b><br>Báo &quot;Chưa đủ điều kiện&quot;: <b>Có</b><br>Nêu tên Triết học: <b>Có</b></td>
+          <td class="v">TC chuyên môn: <b>138</b><br>Báo &quot;Chưa đủ điều kiện&quot;: <b>Có</b><br>Nêu tên Triết học: <b>Có</b></td>
+          <td class="res"><span class="pill ok">ĐẠT</span><div class="fixed">Đã sửa</div></td>
+        </tr>
+  </table></div>
+
+  <h2>Kết luận</h2>
+  <div class="card">
+    <div class="bars">
+      <div class="bar"><span>5.2.1 Tính đúng tín chỉ</span><div class="track"><i style="width:100%"></i></div><b>15/15</b></div>
+      <div class="bar"><span>5.2.2 Tính đúng điểm trung bình</span><div class="track"><i style="width:100%"></i></div><b>26/26</b></div>
+      <div class="bar"><span>5.2.3 Môn / tín chỉ còn thiếu</span><div class="track"><i style="width:100%"></i></div><b>8/8</b></div>
+    </div>
+    <p style="margin:14px 0 0">Sau khi sửa lỗi MT08, ứng dụng tính đúng tín chỉ tích lũy, ĐTB, ĐTBTL, ĐTB theo học kỳ, xếp loại, và liệt kê đúng phần còn thiếu để tốt nghiệp trong toàn bộ 49 ca kiểm tra.</p>
+    <h3 style="margin-top:16px">Giới hạn</h3>
+    <ul class="lim">
+      <li>Chỉ kiểm tra theo QĐ 1175 và CTĐT TTNT khóa tuyển 2025; không đối chiếu dữ liệu điểm thật trên Portal.</li>
+      <li>Điều kiện "chọn 01 học phần" trong từng nhóm tự chọn được kiểm tra gián tiếp qua số TC của khối, không kiểm tra theo từng nhóm con.</li>
+      <li>Điểm cải thiện không dùng để xét học bổng (Điều 14.2c): ứng dụng không có chức năng học bổng nên không kiểm tra.</li>
+    </ul>
+  </div>
+  <footer>Báo cáo tạo tự động từ kết quả chạy bộ kiểm thử 5.2 · 49 ca · 49 đạt · 0 không đạt</footer>
+</main>
+</body>
+</html>

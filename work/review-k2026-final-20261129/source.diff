@@ -1,0 +1,369 @@
+--- old/css/style.css
++++ new/css/style.css
+@@ -366,3 +366,5 @@
+ /* Dòng lần học trước (học lại / cải thiện) ở học kỳ cũ */
+ tr.crow.hrow{opacity:.78}
+ @media(max-width:768px){.tcard tr.crow.hrow td:nth-child(8){display:none}}
++/* Thông báo dài (ghi chú khi nhập file): rộng tối đa 640px, không tràn màn hình */
++#toast{width:max-content;max-width:min(640px, calc(100vw - 32px));line-height:1.45}
+--- old/js/app.js
++++ new/js/app.js
+@@ -7,13 +7,13 @@
+ const $ = s => document.querySelector(s);
+ // Thông báo nhỏ; khi có `undo` thì kèm nút "Hoàn tác" (giữ 6 giây)
+ let toastTimer = null, undoSnap = null;
+-const toast = (t, undo) => {
++const toast = (t, undo, ms) => {
+   const e = $('#toast'); clearTimeout(toastTimer);
+   if (!undo) undoSnap = null;
+   e.textContent = t;
+   if (undo) e.insertAdjacentHTML('beforeend', ' <button type="button" id="toastUndo">Hoàn tác</button>');
+   e.classList.toggle('act', !!undo); e.classList.add('on');
+-  toastTimer = setTimeout(() => { e.classList.remove('on', 'act'); undoSnap = null; }, undo ? 6000 : 1800);
++  toastTimer = setTimeout(() => { e.classList.remove('on', 'act'); undoSnap = null; }, ms || (undo ? 6000 : 1800));
+ };
+ // Thao tác xóa có thể hoàn tác: chụp lại dữ liệu trước khi xóa, bấm "Hoàn tác" để khôi phục
+ const undoable = (msg, fn) => { const snap = JSON.stringify(S); fn(); persist(); render(); undoSnap = snap; toast(msg, true); };
+@@ -329,7 +329,14 @@
+   else if (t.id === 'fsem') { F.sem = t.value; render(); } else if (t.id === 'fblock') { F.block = t.value; render(); }
+   else if (t.id === 'fileImport') {
+     const f = t.files[0]; if (!f) return; const rd = new FileReader();
+-    rd.onload = () => { try { const d = JSON.parse(rd.result); if (!Store.validate(d)) throw 0; S = Store.fix({ ...Store.fresh(), ...d }); persist(); render(); toast('Đã nhập dữ liệu'); } catch (x) { toast('File không hợp lệ: cần file .json xuất từ ứng dụng K2026'); } };
++    rd.onload = () => {
++      let next;   // kiểm tra + chuẩn hóa trên bản tạm; chỉ thay dữ liệu hiện tại khi thành công
++      try { const d = JSON.parse(rd.result); if (!Store.validate(d)) throw 0; next = Store.fix({ ...Store.fresh(), ...d }); }
++      catch (x) { return toast('File không hợp lệ: cần file .json xuất từ ứng dụng K2026 (courses phải là đối tượng theo mã học phần)', false, 5000); }
++      const notes = Store.notes.slice();
++      S = next; persist(); render();
++      toast(notes.length ? `Đã nhập dữ liệu. Lưu ý: ${notes.join('; ')}.` : 'Đã nhập dữ liệu', false, notes.length ? 9000 : 1800);
++    };
+     rd.readAsText(f); t.value = '';
+   }
+ });
+--- old/js/gpa.js
++++ new/js/gpa.js
+@@ -13,6 +13,13 @@
+     const past = (r.history || []).map(h => ({ sem: h.sem, score: h.score, status: 'done', past: true }));
+     return TermStats.active(r) ? past.concat({ sem: c.sem, score: r.score, status: r.status }) : past;
+   },
++  // Trạng thái học phần tính ĐẾN HẾT học kỳ sem: chỉ các lần học ≤ sem, điểm chính thức theo SCORE_RULE
++  upTo(c, r, sem) {
++    const done = TermStats.attempts(c, r).filter(a => a.sem <= sem);
++    if (!done.length) return null;
++    const cur = done.find(a => !a.past);
++    return { status: cur ? cur.status : 'done', score: cur ? cur.score : null, history: done.filter(a => a.past) };
++  },
+   compute(state) {
+     const all = listCourses(state), rows = [];
+     let prev = null;
+@@ -20,25 +27,24 @@
+       let registered = 0, earned = 0, failedTc = 0, S = 0, N = 0, SA = 0, NA = 0;
+       // 1) Số liệu RIÊNG học kỳ: tính từng lần học diễn ra trong kỳ này
+       all.forEach(c => {
+-        TermStats.attempts(c, state.courses[c.id]).filter(a => a.sem === sem).forEach(a => {
++        const r = state.courses[c.id], before = TermStats.upTo(c, r, sem - 1);
++        TermStats.attempts(c, r).filter(a => a.sem === sem).forEach(a => {
+           const one = { status: a.status, score: a.score };
+           registered += c.tc;
+-          if (Grade.hasScore(one) && !Grade.passed(one)) failedTc += c.tc;   // F ở lần học này
+-          if (Grade.hasScore(one)) { NA += c.tc; SA += Grade.best(one) * c.tc; }   // ĐTB HK gồm cả môn rớt
++          if (Grade.hasScore(one) && !Grade.passed(one)) failedTc += c.tc;   // lần học này chưa đạt (< 5,0)
++          if (Grade.hasScore(one)) { NA += c.tc; SA += Grade.best(one) * c.tc; }   // ĐTB HK gồm cả môn rớt (Điều 14.2c: gồm cả điểm cải thiện)
+           if (!Grade.accumulated(one)) return;
+-          earned += c.tc;
++          // TC đạt của kỳ = tín chỉ MỚI tích lũy trong kỳ: môn đã đạt ở kỳ trước (học cải thiện) không cộng lại
++          if (!(before && Grade.accumulated(before))) earned += c.tc;
+           if (Grade.hasScore(one)) { const s = Grade.best(one); N += c.tc; S += s * c.tc; }
+         });
+       });
+       if (!registered) continue;                                          // học kỳ chưa có gì → bỏ qua
+-      // 2) Tích lũy đến hết kỳ này: mỗi môn lấy điểm CAO NHẤT trong các lần học đã diễn ra (≤ kỳ này)
++      // 2) Tích lũy đến hết kỳ này: mỗi môn lấy điểm chính thức (lần học cuối ≤ kỳ này, theo SCORE_RULE)
+       let cS = 0, cN = 0, cTC = 0;
+       all.forEach(c => {
+-        const r = state.courses[c.id], done = TermStats.attempts(c, r).filter(a => a.sem <= sem);
+-        if (!done.length) return;
+-        const cur = done.find(a => !a.past);
+-        const upto = { status: cur ? cur.status : 'done', score: cur ? cur.score : null, history: done.filter(a => a.past) };
+-        if (!Grade.accumulated(upto)) return;
++        const upto = TermStats.upTo(c, state.courses[c.id], sem);
++        if (!upto || !Grade.accumulated(upto)) return;
+         cTC += c.tc;
+         if (Grade.hasScore(upto)) { const s = Grade.best(upto); cN += c.tc; cS += s * c.tc; }
+       });
+@@ -65,7 +71,7 @@
+   const trend = d => d === null ? '—' : Math.abs(d) < 0.005 ? '＝ 0.00' : d > 0 ? `<span class="badge ok">▲ +${d.toFixed(2)}</span>` : `<span class="badge no">▼ ${d.toFixed(2)}</span>`;
+   const body = rows.map(r => `<tr>
+       <td><b>HK${r.sem}</b></td><td class="c">${r.registered}</td>
+-      <td class="c">${r.earned}${r.failedTc ? ` <span class="badge no" title="Học phần điểm F cần học lại">F: ${r.failedTc} TC</span>` : ''}</td>
++      <td class="c">${r.earned}${r.failedTc ? ` <span class="badge no" title="Tín chỉ của lần học chưa đạt (dưới 5,0) trong kỳ">Chưa đạt: ${r.failedTc} TC</span>` : ''}</td>
+       <td class="c">${f(r.avg10)}${r.warning ? ' <span class="badge no" title="ĐTB học kỳ tính cả môn rớt: ' + r.avgAll.toFixed(2) + ', dưới ' + AVG_MIN.toFixed(1) + '">!</span>' : ''}</td>
+       <td>${r.rank || '—'}</td>
+       <td class="c"><b>${f(r.cumAvg10)}</b></td><td class="c">${trend(r.delta)}</td></tr>`).join('');
+--- old/js/grading.js
++++ new/js/grading.js
+@@ -155,7 +155,7 @@
+   const o = { tc: 0, tcRaw: 0, N: 0, S: 0, Nall: 0, Sall: 0, blocks: zero(), blocksRaw: zero(), failed: [] };
+   listCourses(state).forEach(c => {
+     const r = state.courses[c.id];
+-    if (Grade.hasScore(r) && !Grade.passed(r)) o.failed.push(c);       // F chưa học lại
++    if (Grade.hasScore(r) && !Grade.passed(r)) o.failed.push(c);       // chưa đạt (< 5,0), chưa học lại
+     if (Grade.hasScore(r)) { o.Nall += c.tc; o.Sall += Grade.best(r) * c.tc; }   // ĐTB: mọi môn có điểm, kể cả môn rớt
+     if (!Grade.accumulated(r)) return;
+     o.blocksRaw[c.block] += c.tc; o.tcRaw += c.tc;
+@@ -165,6 +165,10 @@
+   Object.keys(BLOCKS).forEach(k => { o.blocks[k] = Math.min(o.blocksRaw[k], BLOCKS[k].tc); o.tc += o.blocks[k]; });
+   o.avg10 = o.N ? o.S / o.N : 0;       // ĐTBTL hệ 10 = Σ(điểm × TC) / Σ TC (Điều 15, môn đạt có điểm)
+   o.avgAll = o.Nall ? o.Sall / o.Nall : 0;   // ĐTB hệ 10 gồm cả môn rớt (Điều 15a) — dùng cho cảnh báo dưới 5.0
++  // Học phần BẮT BUỘC chưa tích lũy: các HP cố định loại BB + HP loại BB trong danh mục (7.1.1 LLCT – Pháp luật),
++  // kể cả HP chưa được thêm vào bảng. Đủ số TC của khối chưa thay được HP bắt buộc.
++  const required = [...COURSES.filter(c => c.type === 'BB'), ...Object.values(CATALOG).filter(c => c.type === 'BB')];
++  o.missingBB = required.filter((c, i, a) => a.findIndex(x => x.id === c.id) === i && !Grade.accumulated(state.courses[c.id]));
+   return o;
+ }
+ 
+@@ -176,23 +180,44 @@
+     const t = Object.entries(WHATIF.targets).sort((a, b) => b[1] - a[1]).find(([, v]) => avg + EPS >= v);
+     return t ? t[0] : avg + EPS >= 4 ? 'Yếu' : 'Kém';   // QĐ 1175 Điều 15.2b: loại không đạt — Yếu (4 đến cận 5), Kém (dưới 4)
+   },
+-  // Học phần được nhập điểm giả định: chưa có điểm đạt (chưa học / đang học / bị F cần học lại)
+-  pending: (c, courses = {}) => !Grade.passed(courses[c.id]),
+-  // ĐTBTL' = (S + Σ a'·n') / (N + Σ n') — chỉ lấy học phần chưa có điểm đạt thật; giả định < PASS không tính
++  // Học phần được nhập điểm giả định:
++  //   • chưa có điểm đạt (chưa học / đang học / chưa đạt cần học lại), hoặc
++  //   • đang có lần học mới (học lại / cải thiện / đang học) chưa có điểm — điểm thử sẽ THAY điểm chính thức hiện có
++  pending: (c, courses = {}) => {
++    const r = courses[c.id];
++    return !Grade.passed(r) || (!!r && Array.isArray(r.history) && r.history.length > 0 && !Grade.hasCurrent(r) && ['retake', 'improve', 'doing'].includes(r.status));
++  },
++  // Thống kê tích lũy tính ĐẾN HẾT học kỳ sem (bỏ mọi lần học ở kỳ sau) — dùng cho mục tiêu "đến hết HK n"
++  statsUpTo(list, courses, sem) {
++    const o = { S: 0, N: 0, Sall: 0, Nall: 0, tc: 0 };
++    list.forEach(c => {
++      const r = courses[c.id]; if (!r) return;
++      const hist = (r.history || []).filter(h => h.sem <= sem), cur = c.sem <= sem;
++      if (!hist.length && !cur) return;
++      const upto = { status: cur ? r.status : 'done', score: cur ? r.score : null, history: hist };
++      if (Grade.hasScore(upto)) { o.Nall += c.tc; o.Sall += Grade.best(upto) * c.tc; }
++      if (!Grade.accumulated(upto)) return;
++      o.tc += c.tc;
++      if (Grade.hasScore(upto)) { o.N += c.tc; o.S += Grade.best(upto) * c.tc; }
++    });
++    return o;
++  },
++  // ĐTBTL' = (S + Σ a'·n') / (N + Σ n'). Điểm thử thay điểm chính thức theo SCORE_RULE:
++  //   môn chưa tính tích lũy → thêm nếu ≥ 5; môn đang tính (lần cải thiện chờ điểm) → thay điểm cũ, < 5 thì mất tín chỉ.
+   predict(st, assumed, list, courses = {}, semester = '') {
+     let a = 0, n = 0, skipped = 0, termS = 0, termN = 0, dAll = 0, nAll = 0;
+     list.forEach(c => {
+       const record = courses[c.id] || {}, pending = WHATIF.pending(c, courses);
+-      const real = Grade.hasScore(record) && Grade.passed(record) ? Grade.best(record) : null;
+-      const raw = assumed[c.id], simulated = pending && raw !== '' && raw !== undefined && raw !== null && Number.isFinite(+raw);
+-      const s = real !== null ? real : simulated ? Grade.round1(raw) : null;
+-      if (simulated) {                                   // ĐTB gồm môn rớt: điểm thử thay điểm rớt cũ nếu cao hơn
+-        const fail = Grade.hasScore(record) ? Grade.best(record) : null;
+-        if (fail === null) { dAll += s * c.tc; nAll += c.tc; } else if (SCORE_RULE !== 'max' || s > fail) dAll += (s - fail) * c.tc;   // 'last': điểm thử thay điểm cũ
++      const raw = assumed[c.id], simulated = pending && Grade.valid(raw);
++      const s = simulated ? Grade.round1(raw) : null;
++      if (simulated) {
++        const old = Grade.hasScore(record) ? Grade.best(record) : null, counted = old !== null && Grade.accumulated(record);
++        const next = SCORE_RULE === 'max' && old !== null ? Math.max(s, old) : s;   // điểm chính thức sau lần học thử
++        if (old === null) { dAll += next * c.tc; nAll += c.tc; } else dAll += (next - old) * c.tc;   // ĐTB gồm môn rớt
++        if (counted) { if (next >= PASS) a += (next - old) * c.tc; else { a -= old * c.tc; n -= c.tc; } }
++        else if (next >= PASS) { a += next * c.tc; n += c.tc; }
++        if (next < PASS) skipped++;
+       }
+-      if (s !== null && s >= PASS && (real !== null || simulated)) {
+-        if (real === null) { a += s * c.tc; n += c.tc; }
+-      } else if (simulated && s < PASS) skipped++;
+       // ĐTB học kỳ đang chọn: tính CẢ môn dưới 5.0. Mỗi lần học tính ở đúng học kỳ của nó (khớp bảng ĐTB theo học kỳ):
+       // lần hiện tại → điểm thử nếu có, nếu không lấy điểm thật của lần này; các lần trước → điểm trong lịch sử.
+       if (semester) {
+@@ -212,17 +237,20 @@
+     if (scope === 'semester' && !semester) return { status: 'select-term', R: 0, ok: false };
+     const scopedAssumed = { ...assumed };
+     if (scope === 'semester') list.filter(c => c.sem > +semester).forEach(c => { delete scopedAssumed[c.id]; });
+-    const projection = WHATIF.predict(st, scopedAssumed, list, courses);
++    // Mục tiêu "đến hết HK n": điểm thật cũng chỉ lấy đến hết HK n (không lấy điểm của các kỳ sau)
++    const base = scope === 'semester' ? WHATIF.statsUpTo(list, courses, +semester) : st;
++    const projection = WHATIF.predict(base, scopedAssumed, list, courses);
+     let R;
+     if (scope === 'semester') {
+-      const period = list.filter(c => String(c.sem) === String(semester) && WHATIF.pending(c, courses));
++      // Tín chỉ còn trống của kỳ: môn chưa có điểm tích lũy (môn đang cải thiện đã có điểm cũ trong tổng → không tính lại)
++      const period = list.filter(c => String(c.sem) === String(semester) && WHATIF.pending(c, courses) && !Grade.accumulated(courses[c.id]));
+       const passed = period.reduce((sum, c) => {
+         const v = scopedAssumed[c.id];
+         return v !== '' && v !== undefined && v !== null && Number.isFinite(+v) && Grade.round1(v) >= PASS ? sum + c.tc : sum;
+       }, 0);
+       R = Math.max(0, period.reduce((sum, c) => sum + c.tc, 0) - passed);
+     } else R = Math.max(0, TOTAL_TC - st.tc - projection.added);
+-    const baseS = st.S + projection.addedS, baseN = st.N + projection.added;
++    const baseS = base.S + projection.addedS, baseN = base.N + projection.added;
+     if (!R) {
+       const avg = baseN ? baseS / baseN : 0;
+       return { raw: avg, x: avg, ok: avg + EPS >= T, R: 0, done: true, status: avg + EPS >= T ? 'safe' : 'impossible' };
+@@ -236,14 +264,14 @@
+ 
+ // ---- Gợi ý học cải thiện theo ĐIỂM MỤC TIÊU từng học phần (mở rộng CN-07) ----
+ // Điểm mục tiêu nhập ở tab Học phần (state.courses[id].target). Môn đã có điểm thật mà điểm mục tiêu LỚN HƠN
+-// điểm thật → đề xuất học cải thiện (môn F → bắt buộc học lại). Chỉ mô phỏng, không ghi vào điểm thật.
++// điểm thật → đề xuất học cải thiện (môn chưa đạt → bắt buộc học lại). Chỉ mô phỏng, không ghi vào điểm thật.
+ const IMPROVE = {
+   hasTarget: r => !!r && Grade.valid(r.target),
+   // Thay điểm môn bằng điểm mục tiêu → tổng mới (chỉ đề xuất khi mục tiêu > điểm chính thức hiện tại)
+   _shift(x) {
+     const t = x.target, newIn = t >= PASS;                 // điểm mới có được tính tích lũy không
+     if (x.counted) return newIn ? { S: (t - x.old) * x.tc, N: 0 } : { S: 0, N: 0 };
+-    return newIn ? { S: t * x.tc, N: x.tc } : { S: 0, N: 0 };   // môn F: thêm mới vào ĐTBTL
++    return newIn ? { S: t * x.tc, N: x.tc } : { S: 0, N: 0 };   // môn chưa đạt: thêm mới vào ĐTBTL
+   },
+   _avg: (S, N) => N ? S / N : 0,
+   suggest(state, st) {
+--- old/js/storage.js
++++ new/js/storage.js
+@@ -1,42 +1,77 @@
+ // CN-04 + CN-05: localStorage, Export/Import
+ const KEY = 'k2026-progress';
++// Đối tượng ánh xạ (mã → dữ liệu): KHÔNG nhận mảng. Mảng gán thuộc tính theo mã sẽ mất khi JSON.stringify.
++const isMap = v => !!v && typeof v === 'object' && !Array.isArray(v);
+ const Store = {
++  notes: [],   // ghi chú của lần chuẩn hóa gần nhất (mục bị đổi / bị bỏ) — hiện cho người dùng sau khi nhập file
+   fresh: () => ({ version: VERSION, totalCredits: TOTAL_TC, major: 'Trí tuệ nhân tạo', theme: 'light', courses: {}, extras: {}, schedule: [], added: [], planSem: {}, planExcluded: [], scenarios: [], semCount: MIN_SEM, savedAt: null }),
+   // Chuẩn hóa dữ liệu đọc từ localStorage / file nhập: bổ sung trường mới, đổi mã cũ, loại bỏ mục sai để không làm sập giao diện
+   fix(s) {
+-    s.courses = s.courses && typeof s.courses === 'object' ? s.courses : {};
+-    s.extras = s.extras && typeof s.extras === 'object' ? s.extras : {};
+-    s.planSem = s.planSem && typeof s.planSem === 'object' ? s.planSem : {};
++    const notes = this.notes = [];
++    // courses phải là đối tượng { mã: bản ghi }, mỗi bản ghi cũng là đối tượng; mục sai kiểu bị bỏ
++    const courses = isMap(s.courses) ? s.courses : {};
++    const badRec = Object.keys(courses).filter(id => !isMap(courses[id]));
++    if (badRec.length) notes.push(`Bỏ ${badRec.length} bản ghi học phần sai cấu trúc (${badRec.slice(0, 3).join(', ')}${badRec.length > 3 ? ', …' : ''})`);
++    s.courses = Object.fromEntries(Object.entries(courses).filter(([, r]) => isMap(r)));
++    s.extras = isMap(s.extras) ? s.extras : {};
++    s.planSem = isMap(s.planSem) ? s.planSem : {};
+     s.planExcluded = Array.isArray(s.planExcluded) ? s.planExcluded : [];
+     s.scenarios = Array.isArray(s.scenarios) ? s.scenarios : [];
+     Object.entries(ID_ALIAS).forEach(([o, n]) => { if (s.courses[o] && !s.courses[n]) s.courses[n] = s.courses[o]; delete s.courses[o]; });
+     const base = new Set(COURSES.map(c => c.id)), seen = new Set();
+     s.added = (Array.isArray(s.added) ? s.added : []).filter(a => {
+-      const ok = a && CATALOG[a.id] && GROUPS[a.group] && Number.isInteger(a.sem) && a.sem >= 1 && a.sem <= MAX_SEM && !base.has(a.id) && !seen.has(a.id);
+-      if (ok) seen.add(a.id); return ok;
++      const ok = isMap(a) && CATALOG[a.id] && Number.isInteger(a.sem) && a.sem >= 1 && a.sem <= MAX_SEM && !base.has(a.id) && !seen.has(a.id);
++      if (!ok) return false;
++      // Học phần phải thuộc đúng nhóm: nhóm sai → chuyển về nhóm trong danh mục chứa học phần đó (để tính đúng khối)
++      if (!GROUPS[a.group] || !GROUPS[a.group].ids.includes(a.id)) {
++        const g = Object.keys(GROUPS).find(k => GROUPS[k].ids.includes(a.id));
++        if (!g) return false;
++        notes.push(`${a.id}: nhóm "${a.group}" không chứa học phần này → chuyển về nhóm ${GROUPS[g].code}`);
++        a.group = g;
++      }
++      seen.add(a.id); return true;
+     });
+     s.planSem = Object.fromEntries(Object.entries(s.planSem).map(([id, sem]) => [ID_ALIAS[id] || id, sem])
+       .filter(([id, sem]) => base.has(id) && Number.isInteger(sem) && sem >= 1 && sem <= MAX_SEM));
+     const validPlanCourses = new Set([...base, ...s.added.map(a => a.id)]);
+     s.planExcluded = [...new Set(s.planExcluded.map(id => ID_ALIAS[id] || id).filter(id => validPlanCourses.has(id)))];
+     // Lịch học: bỏ mục sai tiết (tránh tràn giao diện khi sửa tay file JSON), mặc định loại "Lý thuyết"
+-    s.schedule = (Array.isArray(s.schedule) ? s.schedule : [])
+-      .map(e => e && !CAMPUS[e.campus] ? { ...e, campus: Object.keys(CAMPUS)[0] } : e)   // cơ sở cũ (Linh Trung) → Nguyễn Văn Cừ
+-      // Kiểm tra lại như form nhập (Sched.check): tiết bắt đầu nguyên trong bảng tiết, 1–6 tiết, tiết cuối không vượt bảng tiết
+-      .filter(e => e && CAMPUS[e.campus] && Number.isInteger(+e.day) && DAYS[+e.day] !== undefined
+-        && [e.start, e.len, e.day].every(v => (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')))
+-        && Sched.check(+e.start, +e.len, e.campus) === '')
+-      .map(e => ({ ...e, day: +e.day, start: +e.start, len: +e.len, type: CLASS_TYPES[e.type] ? e.type : 'lt', course: ID_ALIAS[e.course] || e.course }));
++    // - Cơ sở cũ "Linh Trung" (ngành TTNT nay chỉ học ở Nguyễn Văn Cừ) → chuyển sang Nguyễn Văn Cừ, gắn cờ `migrated`
++    //   để giao diện nhắc kiểm tra lại giờ; cơ sở không có trong danh sách → bỏ.
++    // - Kiểm tra lại như form nhập (Sched.check): tiết bắt đầu nguyên trong bảng tiết, 1–6 tiết, tiết cuối không vượt bảng tiết.
++    // - Mã học phần phải có trong bảng học phần (cố định hoặc đã thêm).
++    const OLD_CAMPUS = 'Linh Trung', knownIds = new Set([...base, ...s.added.map(a => a.id)]);
++    const isNum = v => typeof v === 'number' || (typeof v === 'string' && v.trim() !== '');
++    let migrated = 0, badCampus = 0, badTime = 0, badCourse = 0;
++    s.schedule = (Array.isArray(s.schedule) ? s.schedule : []).flatMap(e => {
++      if (!isMap(e)) { badTime++; return []; }
++      let x = { ...e, course: ID_ALIAS[e.course] || e.course };
++      if (!CAMPUS[x.campus]) {
++        if (x.campus !== OLD_CAMPUS && x.migrated !== OLD_CAMPUS) { badCampus++; return []; }
++        x = { ...x, campus: Object.keys(CAMPUS)[0], migrated: OLD_CAMPUS };
++      }
++      if (!(Number.isInteger(+x.day) && DAYS[+x.day] !== undefined && [x.start, x.len, x.day].every(isNum) && Sched.check(+x.start, +x.len, x.campus) === '')) { badTime++; return []; }
++      if (!knownIds.has(x.course)) { badCourse++; return []; }
++      if (e.campus === OLD_CAMPUS) migrated++;   // chỉ đếm buổi được giữ lại sau khi chuyển
++      return [{ ...x, day: +x.day, start: +x.start, len: +x.len, type: CLASS_TYPES[x.type] ? x.type : 'lt' }];
++    });
++    if (migrated) notes.push(`${migrated} buổi học ở cơ sở Linh Trung được chuyển sang Nguyễn Văn Cừ — kiểm tra lại giờ học`);
++    if (badCampus) notes.push(`Bỏ ${badCampus} buổi học có cơ sở không hợp lệ`);
++    if (badTime) notes.push(`Bỏ ${badTime} buổi học có thứ / tiết không hợp lệ`);
++    if (badCourse) notes.push(`Bỏ ${badCourse} buổi học của học phần không có trong bảng`);
+     // Điều kiện phụ: dữ liệu cũ chỉ có 1 ô GDTC → coi như đạt cả Thể dục 1 và 2
+     if (s.extras.gdtc) { s.extras.gdtc1 = s.extras.gdtc1 ?? true; s.extras.gdtc2 = s.extras.gdtc2 ?? true; }
+     delete s.extras.gdtc;
+     // Lịch sử các lần học (học lại / học cải thiện): chỉ giữ điểm hợp lệ 0–10 và học kỳ hợp lệ
++    let dupHist = 0;
+     Object.values(s.courses).forEach(r => {
+       if (!r || typeof r !== 'object') return;
+       r.history = (Array.isArray(r.history) ? r.history : [])
+         .filter(h => h && Grade.valid(h.score) && Number.isInteger(+h.sem) && +h.sem >= 1 && +h.sem <= MAX_SEM)
+         .map(h => ({ score: +h.score, sem: +h.sem, kind: h.kind === 'improve' ? 'improve' : 'retake' }))
+-        .sort((a, b) => a.sem - b.sem);   // theo thứ tự thời gian → "lần học cuối" đúng
++        .sort((a, b) => a.sem - b.sem)   // theo thứ tự thời gian → "lần học cuối" đúng
++        // Mỗi học kỳ chỉ có 1 lần học của một học phần: bản ghi trùng kỳ → giữ bản ghi sau cùng (tránh cộng trùng TC)
++        .filter((h, i, a) => !(i + 1 < a.length && a[i + 1].sem === h.sem) || (dupHist++, false));
+       if (!r.history.length) delete r.history;
+       // Điểm sai (true, -5, 20…) → bỏ, không ép kiểu hay kẹp. Môn "Đã xong" mất điểm thì không được coi là
+       // "đạt không điểm": nếu còn lần học trước → xem như lần học mới chưa có điểm; nếu không → "Chưa học".
+@@ -46,6 +81,7 @@
+       // Điểm mục tiêu: chỉ giữ giá trị hợp lệ 0–10
+       if (r.target !== undefined && r.target !== null) r.target = Grade.valid(r.target) ? Grade.round1(+r.target) : null;
+     });
++    if (dupHist) notes.push(`Bỏ ${dupHist} lần học trùng học kỳ (giữ bản ghi sau cùng)`);
+     // Lần học hiện tại phải ở SAU mọi lần học trước. File nhập sai thứ tự → dời lần hiện tại sang kỳ kế tiếp;
+     // nếu không còn kỳ để dời (đã ở MAX_SEM) thì bỏ các lần học trước không hợp lệ.
+     const curSem = id => { const a = s.added.find(x => x.id === id); if (a) return a.sem; const c = COURSES.find(x => x.id === id); return c ? (s.planSem[id] || c.sem) : null; };
+@@ -99,6 +135,8 @@
+     return item;
+   },
+   deleteScenario(state, id) { state.scenarios = state.scenarios.filter(x => x.id !== id); },
+-  validate(d) { return d && typeof d === 'object' && d.version === VERSION && d.courses && typeof d.courses === 'object'; },
++  // File nhập: đúng phiên bản, courses là đối tượng { mã: bản ghi } (không nhận mảng). Kiểm tra trên bản tạm,
++  // dữ liệu hiện tại chỉ bị thay khi file hợp lệ.
++  validate(d) { return isMap(d) && d.version === VERSION && isMap(d.courses); },
+   size: () => ((localStorage.getItem(KEY) || '').length / 1024).toFixed(1)
+ };
+--- old/js/views.js
++++ new/js/views.js
+@@ -55,11 +55,13 @@
+   const avgOk = st.Nall > 0 && st.avgAll + EPS >= AVG_MIN;   // ĐTB gồm cả môn rớt
+   const warn = [
+     [st.tc >= TOTAL_TC, st.tc >= TOTAL_TC ? `Chuyên môn: đủ ${TOTAL_TC} TC` : `Chuyên môn: còn thiếu ${left} / ${TOTAL_TC} TC`],
+-    [avgOk, !st.Nall ? 'ĐTB: chưa có điểm' : `ĐTB (gồm môn rớt) ${st.avgAll.toFixed(2)} ${avgOk ? '≥' : '<'} ${AVG_MIN.toFixed(1)}`],
++    [avgOk, !st.Nall ? 'ĐTB: chưa có điểm' : `ĐTB (gồm môn rớt) ${st.avgAll.toFixed(2)} ${avgOk ? '≥' : '&lt;'} ${AVG_MIN.toFixed(1)}`],
++    [!st.missingBB.length, !st.missingBB.length ? 'Học phần bắt buộc: đã đạt đủ'
++      : `Học phần bắt buộc chưa đạt: ${st.missingBB.length} HP (${st.missingBB.slice(0, 5).map(c => esc(c.name)).join(', ')}${st.missingBB.length > 5 ? ', …' : ''})`],
+     [!missEx.length, missEx.length ? `Điều kiện phụ: còn thiếu ${missEx.join(', ')}` : 'Điều kiện phụ: đã đủ'],
+     [st.blocks.tn >= BLOCKS.tn.tc, `Khối tốt nghiệp: ${st.blocks.tn} / ${BLOCKS.tn.tc} TC`]
+   ];
+-  if (st.failed.length) warn.push([false, `${st.failed.length} học phần điểm F cần học lại: ${st.failed.map(c => esc(c.name)).join(', ')}`]);
++  if (st.failed.length) warn.push([false, `${st.failed.length} học phần chưa đạt (dưới 5,0) cần học lại: ${st.failed.map(c => esc(c.name)).join(', ')}`]);
+   const allOk = warn.every(w => w[0]);
+   // Thanh tổng: 4 đoạn theo tỉ lệ TC của từng khối, mỗi đoạn tô theo tiến độ khối đó
+   const seg = keys.map(k => `<div class="dseg" style="flex:${BLOCKS[k].tc}" title="${BLOCKS[k].name}: ${st.blocks[k]} / ${BLOCKS[k].tc} TC"><i style="width:${pct(st.blocks[k], BLOCKS[k].tc)}%"></i></div>`).join('')
+@@ -170,7 +172,7 @@
+     <label class="sfl"><span class="mut">Tiết bắt đầu</span><input type="number" id="sc-start" min="1" max="${periodCount('Nguyễn Văn Cừ')}" step="1" value="1" aria-label="Tiết bắt đầu"></label><label class="sfl"><span class="mut">Số tiết</span><input type="number" id="sc-len" min="1" max="${MAX_LEN}" step="1" value="3" aria-label="Số tiết"></label></div>
+     <div class="row"><span class="mut">Cơ sở Nguyễn Văn Cừ: tiết 1–${periodCount('Nguyễn Văn Cừ')} · tối đa ${MAX_LEN} tiết/buổi.</span><button class="pill sadd" id="sc-add" ${studying.length ? '' : 'disabled'}>Thêm buổi học</button></div><p class="sc-err" id="sc-err" role="alert"></p></div>
+     ${clash.size ? `<div class="card"><div class="dwarn"><span class="badge no">!</span><span>Có ${clash.size} buổi học bị trùng giờ (đánh dấu đỏ).</span></div></div>` : ''}
+-    <div class="grid">${DAYS.map((d, di) => `<div class="card"><h3>${d}</h3>${items.filter(e => e.day == di).sort((a, b) => a.start - b.start).map(e => `<div class="row${clash.has(e.i) ? ' sclash' : ''}"><span><b>${esc(cn(e.course))}</b> <span class="badge ty-${e.type || 'lt'}">${CLASS_TYPES[e.type] || CLASS_TYPES.lt}</span>${clash.has(e.i) ? ' <span class="badge no">Trùng tiết</span>' : ''}<br><span class="mut">${Sched.label(e)} · tiết ${e.start}–${Math.floor(e.start) + e.len - 1} · ${esc(e.campus)}</span></span><button class="pill" data-del="${e.i}">Xóa</button></div>`).join('') || '<span class="mut">Chưa có lịch.</span>'}</div>`).join('')}</div>`;
++    <div class="grid">${DAYS.map((d, di) => `<div class="card"><h3>${d}</h3>${items.filter(e => e.day == di).sort((a, b) => a.start - b.start).map(e => `<div class="row${clash.has(e.i) ? ' sclash' : ''}"><span><b>${esc(cn(e.course))}</b> <span class="badge ty-${e.type || 'lt'}">${CLASS_TYPES[e.type] || CLASS_TYPES.lt}</span>${clash.has(e.i) ? ' <span class="badge no">Trùng tiết</span>' : ''}<br><span class="mut">${Sched.label(e)} · tiết ${e.start}–${Math.floor(e.start) + e.len - 1} · ${esc(e.campus)}${e.migrated ? ' <span class="badge wn" title="Buổi học được chuyển từ cơ sở cũ khi nhập dữ liệu; giờ tính theo bảng tiết Nguyễn Văn Cừ">Chuyển từ cơ sở cũ — kiểm tra lại giờ</span>' : ''}</span></span><button class="pill" data-del="${e.i}">Xóa</button></div>`).join('') || '<span class="mut">Chưa có lịch.</span>'}</div>`).join('')}</div>`;
+ }
+ 
+ // ---- CN-07: Mô phỏng điểm — bố cục 1 cột: Mục tiêu → Kết quả → Bảng nhập điểm → Kịch bản → Gợi ý cải thiện ----
+--- old/sw.js
++++ new/sw.js
+@@ -1,5 +1,5 @@
+ // Bump CACHE_NAME when publishing a new app shell so installed copies refresh assets.
+-const CACHE_NAME = 'k2026-app-shell-v16';
++const CACHE_NAME = 'k2026-app-shell-v18';
+ const CACHE_PREFIX = 'k2026-app-shell-';
+ const APP_SHELL = [
+   'index.html',

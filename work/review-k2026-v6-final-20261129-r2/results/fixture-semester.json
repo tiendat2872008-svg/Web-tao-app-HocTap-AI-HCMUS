@@ -1,0 +1,125 @@
+{
+  "version": "K2026",
+  "totalCredits": 138,
+  "major": "Trí tuệ nhân tạo",
+  "theme": "light",
+  "courses": {
+    "MTH00021": {
+      "status": "done",
+      "score": 6.5,
+      "history": [
+        {
+          "sem": 1,
+          "score": 3,
+          "kind": "retake"
+        }
+      ]
+    },
+    "MTH00045": {
+      "status": "done",
+      "score": 8
+    },
+    "CSC00009": {
+      "status": "done",
+      "score": 7.25
+    },
+    "CSC10013": {
+      "status": "done",
+      "score": 9
+    },
+    "BAA00101": {
+      "status": "done",
+      "score": 7.5
+    },
+    "MTH00022": {
+      "status": "done",
+      "score": 5
+    },
+    "MTH00035": {
+      "status": "done",
+      "score": 4.95
+    },
+    "CSC10004": {
+      "status": "done",
+      "score": 6,
+      "history": [
+        {
+          "sem": 2,
+          "score": 8.5,
+          "kind": "retake"
+        }
+      ]
+    },
+    "MTH00044": {
+      "status": "done",
+      "score": 4.94
+    },
+    "MTH00050": {
+      "status": "done",
+      "score": 7
+    },
+    "CSC10003": {
+      "status": "done",
+      "score": 10
+    },
+    "CSC10008": {
+      "status": "done",
+      "score": 0,
+      "history": [
+        {
+          "sem": 1,
+          "score": 7,
+          "kind": "retake"
+        }
+      ]
+    },
+    "CSC10009": {
+      "status": "done",
+      "score": 6.4
+    },
+    "CSC10015": {
+      "status": "done",
+      "score": 8.8,
+      "history": [
+        {
+          "sem": 4,
+          "score": 3.5,
+          "kind": "retake"
+        },
+        {
+          "sem": 5,
+          "score": 4,
+          "kind": "retake"
+        }
+      ]
+    }
+  },
+  "extras": {},
+  "schedule": [],
+  "added": [
+    {
+      "id": "BAA00101",
+      "sem": 1,
+      "group": "g711"
+    }
+  ],
+  "planSem": {
+    "MTH00021": 2,
+    "MTH00045": 1,
+    "CSC00009": 1,
+    "CSC10013": 1,
+    "MTH00022": 2,
+    "MTH00035": 2,
+    "CSC10004": 3,
+    "MTH00044": 3,
+    "MTH00050": 3,
+    "CSC10003": 3,
+    "CSC10008": 3,
+    "CSC10009": 4,
+    "CSC10015": 6
+  },
+  "planExcluded": [],
+  "scenarios": [],
+  "semCount": 8,
+  "savedAt": null
+}

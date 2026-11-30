@@ -1,0 +1,889 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Báo cáo kiểm nghiệm k2026-v6-final</title><style>body{font:16px/1.65 system-ui,sans-serif;color:#17273e;background:#edf1f6;margin:0}main{max-width:1200px;margin:auto;padding:32px}header,section{background:white;padding:28px;margin:0 0 24px;border-radius:12px}h1{font-size:28px}h2{font-size:21px}.summary{font-size:20px;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 ui-monospace,Consolas,monospace}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid #d6deea;padding:10px;text-align:left;vertical-align:top}th{background:#17375e;color:white}.pass{color:#087335;font-weight:bold}.fail{color:#ac2222;font-weight:bold}a{color:#1858a6}li{overflow-wrap:anywhere}@media print{body{background:white}main{padding:0}section,header{padding:12px;border-radius:0}thead{display:table-header-group}tr{break-inside:avoid}details{display:block}}</style><main><header><h1>Báo cáo kiểm nghiệm k2026-v6-final</h1><p>Ngày 28/11/2026 · So sánh với bản v6 đã kiểm tra trước đó</p><p class="summary">Bản final đạt 69/80 tình huống (86,25%). Bản cũ đạt 37/80 (46,25%).</p><p>Các yêu cầu chính ở hai tab đã đạt trong bộ kiểm thử. Những lỗi về dữ liệu nhập và mô phỏng điểm còn cần xử lý trước nghiệm thu hoàn toàn.</p></header><section><h2>Báo cáo, phân tích lỗi và đề xuất</h2><pre>BÁO CÁO KIỂM NGHIỆM VÀ SO SÁNH k2026-v6-final
+Ngày 28/11/2026, Asia/Saigon
+
+KẾT LUẬN
+Bản final đáp ứng các yêu cầu chỉnh sửa chính ở tab Học phần và Kế hoạch
+học kỳ trong bộ kiểm thử đã chạy. Toàn bộ 51 tình huống hồi quy của lần
+kiểm tra trước đều đạt sau khi điều chỉnh cách thao tác theo giao diện mới.
+Kiểm tra mở rộng phát hiện 11 ca không đạt, tập trung vào nhập/chuyển đổi
+dữ liệu và mô phỏng điểm. Các ca này tương ứng 7 nhóm vấn đề dưới đây.
+Cần xử lý các vấn đề ảnh hưởng mất dữ liệu và sai kết quả mô phỏng trước
+khi coi đây là bản ổn định để sử dụng với dữ liệu thật.
+
+MỐC SO SÁNH VÀ TÍNH TOÀN VẸN
+Bản mới k2026-v6-final.zip, 57046 byte.
+SHA256 761d14541f604ad3c49342c5b176274491b2349c1c5f51f20d819e242a3b3157.
+Các tệp nguồn trong bản chạy thử khớp byte với ZIP mới sau kiểm nghiệm.
+Bản ZIP cũ D:\k2026-v6.zip hiện không còn tại vị trí đã cung cấp trước đây.
+Mốc so sánh là bản mã đã giải nén trong lần kiểm tra trước. Bản mã đó đã
+được kiểm chứng khớp từng tệp với ZIP cũ trong lần kiểm tra trước, với ZIP
+có SHA256 AACC0F619DDCF1C1C27D730BA2660A0BAFFA29B70A33931CAAD41C6823E44CD6.
+Các tệp thử và báo cáo được tạo trong work/ và outputs/ của dự án hiện tại.
+
+PHƯƠNG PHÁP
+- 76 ca logic/dữ liệu cho mỗi phiên bản. Nạp nguyên mã JavaScript vào Node
+  VM, giả lập DOM và câu trả lời confirm/prompt của luồng cũ. Tác động trạng
+  thái, sự kiện đổi điểm, lưu/tải, dựng HTML và tính điểm dùng mã gốc.
+- 4 ca bố cục gồm các viewport 1366, 1024, 800 và 390 px. Bản final được
+  đo lại trên trình duyệt. Mốc bố cục bản cũ dùng quan sát đã ghi nhận trong
+  lần kiểm tra trước và đối chiếu CSS của bản cũ.
+- Kiểm tra giao diện bổ sung không cộng thêm vào mẫu số gồm tìm â, nhập
+  điểm, chọn trạng thái, xác nhận hộp chọn kỳ, chọn lại môn ở kỳ sau, lịch
+  sử tại kỳ cũ, nhập file JSON và tải lại trang, mô phỏng đến hết HK1, môn
+  cải thiện chờ điểm, nhập lịch cũ Linh Trung.
+- Chạy kiểm tra cú pháp JavaScript cho các script và service worker của
+  cả hai bản. Các kiểm tra cú pháp đều đạt.
+- Bản mới cho phép chạy trọn luồng tạo lần học qua hộp thoại HTML trên UI.
+  Giới hạn prompt() của lần kiểm tra trước đã được giải quyết trong luồng này.
+
+Các ca A04/A05/B05/B06/B08 giờ kiểm tra khả năng chọn học lại qua cửa sổ
+thực tế, kể cả danh sách riêng data-again. Ca A06 kiểm tra dòng lịch sử ở
+kỳ cũ, chấp nhận dòng chỉ xem. Cách đo này bám kết quả người dùng nhận được.
+Bản cũ được chạy lại bằng cùng tiêu chí, đạt 25/47 ca logic ban đầu, trùng
+kết quả đã công bố trước đó.
+
+ZIP không có bộ testcase ẩn chính thức. Những ca mở rộng là các trường hợp
+biên tự thiết kế. Phần trăm là số ca đạt chia số ca đã chạy với trọng số
+bằng nhau, thể hiện phạm vi kiểm tra đã công bố. Đây là số liệu kiểm thử,
+không phải điểm chấm chính thức hay bảo đảm vượt mọi testcase ẩn.
+
+Ảnh bố cục tham chiếu không có trong tệp nhận được. Tiêu chí áp dụng là
+hai kỳ mỗi hàng trên màn hình rộng, điện thoại một cột. Bản mới đã thể
+hiện đúng cặp HK1–2, HK3–4, HK5–6, HK7–8 cùng năm học 2026–2030.
+Các ca quy tắc điểm đối chiếu QĐ 1175. Việc xác nhận toàn bộ quy định riêng
+cho khóa K2026, các ngoại lệ và văn bản sửa đổi còn cần tài liệu đúng khóa.
+Kiểm tra này chưa chứng nhận triển khai production, offline/PWA trên mọi
+thiết bị, tải lớn, an ninh toàn diện hoặc tính đầy đủ CTĐT K2026.
+
+MỨC ĐẠT THEO PHẦN, CÙNG BỘ 80 TÌNH HUỐNG
+Phần                              Bản cũ             Bản final
+Học lại/cải thiện                  11/21  52,4%       21/21 100%
+Môn toán và cơ sở ngành             5/8   62,5%        8/8  100%
+Tìm kiếm                          10/14  71,4%       14/14 100%
+Bỏ Linh Trung                      0/2    0%          2/2  100%
+Bố cục học kỳ                      2/4   50%          4/4  100%
+Nhập/chuyển đổi dữ liệu và lịch     8/20  40%         11/20  55%
+Quy tắc điểm đối chiếu QĐ 1175      1/4   25%          4/4  100%
+Mô phỏng điểm mở rộng               0/7    0%          5/7   71,4%
+TỔNG                              37/80  46,25%     69/80  86,25%
+
+Quy đổi nhóm ca cho bảng này
+- Học lại/cải thiện gồm A01–A14 và H01–H07.
+- Môn toán/cơ sở ngành gồm B01–B08.
+- Tìm kiếm gồm C01–C10 và H08–H11.
+- Bỏ Linh Trung gồm D01–D02.
+- Bố cục gồm E01–E04.
+- Dữ liệu/lịch gồm D03, R01–R08 và I01–I11.
+- Quy tắc điểm gồm G01–G04.
+- Mô phỏng gồm Q01–Q07.
+
+So với bản cũ, có 35 tình huống từ không đạt chuyển thành đạt, 3 tình huống
+chuyển từ đạt thành không đạt. Ba ca giảm chất lượng đều liên quan chuyển
+đổi cơ sở trong dữ liệu nhập, tương ứng I04, I05 và I06. Các tiêu chí này
+yêu cầu tránh biến cơ sở lạ thành hợp lệ và bảo toàn hoặc thông báo rõ các
+thay đổi lịch cũ. Đây là các tiêu chí độ bền dữ liệu được bổ sung lần này.
+
+ĐIỂM TIẾN BỘ NỔI BẬT
+1. Có danh sách học lại/cải thiện riêng trong cửa sổ thêm môn ở kỳ sau.
+   Sáu môn toán bắt buộc và mười môn cơ sở ngành cố định đều chọn được khi
+   có trạng thái/điểm phù hợp. Môn học lại dừng gợi ý sau khi đạt.
+2. Hộp chọn kỳ dùng HTML, có Hủy, Xác nhận, Enter, Escape và hoàn tác lần
+   chuyển. Đã chạy thành công trọn luồng Vi tích phân 1 từ HK1 sang HK2,
+   rồi chọn lại ở HK3.
+3. Lọc kỳ cũ có dòng chỉ xem chứa điểm và thông tin lần học kế tiếp.
+4. Cancel xác nhận hủy lần học giữ trạng thái. Môn bị loại khỏi kế hoạch
+   được đưa lại vào kế hoạch khi đăng ký lần mới. Chuyển về kỳ có lịch sử
+   được chặn trong luồng sử dụng thông thường.
+5. Tìm â không còn khớp Toán rời rạc. Có hỗ trợ hoa/thường, Unicode tổ hợp
+   và tìm không dấu. Cơ chế NFC phù hợp việc so sánh dạng Unicode [2].
+6. Lịch học mới dùng Nguyễn Văn Cừ. Điều này phù hợp thông báo Khoa CNTT
+   cho sinh viên TTNT từ khóa 2025 [3].
+7. Mỗi năm học có hai kỳ. Đo ở 1366, 1024, 800 px đều hai cột, ở 390 px
+   là một cột và không tràn ngang.
+8. Lọc điểm kiểu boolean/ngoài 0–10 và lịch có tiết không hợp lệ tốt hơn.
+9. Điểm chính thức dùng lần học cuối, phù hợp văn bản QĐ 1175 được đối chiếu
+   tại Điều 14–15 [1]. ĐTB riêng của kỳ cũ lấy đúng điểm lịch sử.
+10. Mô phỏng phân loại Yếu/Kém và Chưa có điểm rõ hơn. Cache ứng dụng đổi
+    từ v13 sang v16. Kiểm tra offline riêng chưa được thực hiện.
+
+CÁC VẤN ĐỀ CÒN LẠI VÀ ĐỀ XUẤT
+
+F01. Nhập courses dạng mảng gây mất điểm sau lưu/tải
+Ưu tiên cao. Ca I01, I02, I11. Có ở cả hai bản.
+Tái hiện trên UI bằng file có version=K2026, courses=[]. Ứng dụng nhận file.
+Nhập điểm 6 cho MTH00021, UI hiện Đã xong/B. Tải lại trang, môn trở về
+Chưa học, điểm biến mất. Bản ghi riêng MTH00021=[] có cùng rủi ro.
+Nguyên nhân storage.js dòng 7 và 102 dùng typeof value === &#x27;object&#x27;, nên
+mảng cũng được nhận như đối tượng ánh xạ mã môn. Điểm được gán vào thuộc
+tính có tên của mảng. JSON.stringify loại các thuộc tính ngoài chỉ số mảng
+theo ECMAScript [4], nên điểm không được lưu vào JSON.
+Đề xuất storage.js kiểm tra đối tượng ánh xạ ở cả cấp courses và từng bản
+ghi, loại Array/null/sai kiểu. Kiểm tra toàn bộ file vào biến tạm trước khi
+thay dữ liệu hiện tại. Hiển thị đường dẫn trường sai để người dùng sửa.
+
+F02. Mô phỏng đến hết một kỳ đưa cả điểm thật ở kỳ tương lai vào
+Ưu tiên cao. Ca Q01. Có ở cả hai bản, tái hiện trên UI.
+Dữ liệu thử có tất cả môn HK1 điểm 6, tất cả môn HK2 điểm 10. Chọn mục tiêu
+đến hết HK1. UI ghi ĐTBTL đến hết HK1 = 7,71 và Đã đạt mục tiêu 7, trong
+khi ĐTB HK1 được hiển thị đúng là 6,00. Tại cuối HK1 dữ liệu HK2 chưa thuộc
+phạm vi tính. Trong ca logic rút gọn hai môn, kết quả là 8 thay vì 6.
+Nguyên nhân grading.js WHATIF.need dòng 212–225 chỉ xóa điểm giả định của
+kỳ tương lai, vẫn dùng st.S/st.N tính trên toàn bộ điểm thật.
+Đề xuất tái sử dụng TermStats theo mốc kỳ và lịch sử lần học để tính tổng
+cơ sở trước khi mô phỏng. Các cách hiển thị phải dùng cùng phạm vi thời
+gian. Điều 15 QĐ 1175 mô tả điểm của các học phần thuộc kỳ/năm/phạm vi học
+tập tương ứng [1]. Dòng nhãn đến hết HK1 của ứng dụng cũng xác định phạm vi.
+
+F03. Chuyển lịch cũ có thể tự đổi giờ hoặc bỏ buổi học
+Ưu tiên cao về bảo toàn dữ liệu. Ca I04, I05, I06. Đây là phần kém hơn bản cũ.
+Ví dụ lịch Linh Trung tiết 1–3 được đổi sang Nguyễn Văn Cừ, nên giờ hiển thị
+đổi từ 07:30–10:10 thành 07:00–09:30 theo bảng giờ trong hai phiên bản.
+Buổi Linh Trung bắt đầu tiết 3.5 được loại khỏi lịch khi nhập. UI báo nhập
+dữ liệu thành công, không liệt kê việc đổi hay bỏ lịch. Cơ sở hoàn toàn lạ
+cũng bị chuyển thành Nguyễn Văn Cừ.
+Nguyên nhân storage.js dòng 24 đổi mọi cơ sở ngoài CAMPUS thành cơ sở đầu
+tiên trước khi kiểm tra tiết. Bỏ lựa chọn Linh Trung khỏi form là đúng yêu
+cầu. Thay cơ sở/giờ của dữ liệu có sẵn cần xử lý rõ với người dùng.
+Đề xuất storage.js chỉ chuyển đổi trường hợp cũ được nhận diện, giữ bản dữ
+liệu gốc và liệt kê buổi bị đổi/bỏ, cho người dùng xác nhận hoặc chỉnh lại
+giờ. Cơ sở hoàn toàn lạ cần báo lỗi. OWASP yêu cầu kiểm tra lựa chọn hợp lệ
+và ngữ nghĩa dữ liệu, hiển thị lỗi rõ ràng [5]. Nguồn [3] xác nhận địa điểm
+học tập hiện tại, không phải căn cứ để suy ra lịch cũ có cùng giờ.
+
+F04. File nhập có lịch sử trùng kỳ làm cộng trùng tín chỉ
+Ưu tiên vừa. Ca I03. Có ở cả hai bản.
+Một môn 4 TC có hai bản ghi lịch sử cùng HK1 vẫn được nhận. Thống kê HK1
+hiện 8 TC đăng ký. Bản mới đã chặn chuyển kỳ sai từ UI, nhưng Store.fix
+chỉ lọc và sắp xếp lịch sử, chưa xử lý xung đột cùng môn/cùng kỳ.
+Nguyên nhân storage.js dòng 36–39 và gpa.js dòng 11–25.
+Đề xuất phát hiện cặp mã môn/kỳ trùng khi nhập. Báo xung đột để lựa chọn
+giữ dữ liệu phù hợp, tránh tự cộng hai lần. Nếu cần hỗ trợ nhiều lần thi
+trong cùng kỳ thì phải mô hình hóa lần thi riêng với lần đăng ký học.
+Căn cứ kỹ thuật kiểm tra tính nhất quán giữa trường dữ liệu tại [5].
+
+F05. Lần cải thiện đang chờ điểm bị loại khỏi bảng mô phỏng
+Ưu tiên vừa. Ca Q02. Có ở cả hai bản, tái hiện trên UI.
+MTH00021 đang cải thiện ở HK2, chưa có điểm mới, lịch sử HK1 là 6. Bảng mô
+phỏng HK2 không có môn này để nhập điểm dự kiến. Người dùng vẫn có thể dùng
+điểm mục tiêu và gợi ý cải thiện, nhưng luồng nhập điểm giả định chưa bao
+phủ lần học đang diễn ra.
+Nguyên nhân WHATIF.pending, grading.js dòng 180, dùng !Grade.passed(record).
+Điểm đạt trong lịch sử khiến passed=true dù lần hiện tại đang chờ điểm.
+Đề xuất tách hai khái niệm đã tích lũy và lần học hiện tại cần mô phỏng.
+Khi thay điểm dự kiến phải thay đóng góp điểm hiện có, tránh cộng trùng TC.
+Tính nhất quán giữa trạng thái/lần học và dữ liệu được mô phỏng phù hợp
+nguyên tắc kiểm tra ngữ nghĩa tại [5]. Đây là đánh giá tính đầy đủ chức năng.
+
+F06. File nhập nhận lịch có mã môn không tồn tại
+Ưu tiên vừa. Ca I07. Có ở cả hai bản.
+Một buổi có course=KHONG_CO_MON_NAY, cơ sở và tiết hợp lệ vẫn được nhận.
+Trong khi form chỉ cho chọn môn đang học, bộ nhập không đối chiếu mã môn
+với các môn thực sự thuộc hồ sơ. UI hiển thị mã lạ như tên môn.
+Đề xuất storage.js kiểm tra tham chiếu mã môn theo dữ liệu đã nhập, báo
+những buổi không còn học phần tương ứng để người dùng quyết định xử lý.
+Nguồn [5] khuyến nghị kiểm tra ngữ nghĩa và tính nhất quán dữ liệu.
+
+F07. File nhập nhận môn tự chọn gán nhầm khối kiến thức
+Ưu tiên vừa. Ca I08. Có ở cả hai bản.
+MTH00051 thuộc nhóm toán có thể được nhập với mã nhóm tốt nghiệp đang tồn
+tại. Bản ghi được giữ và listCourses lấy block từ group này, dẫn đến tính
+tiến độ sang khối sai.
+Nguyên nhân storage.js dòng 15 chỉ kiểm tra mã môn và mã nhóm đều tồn tại,
+thiếu kiểm tra mã môn thực sự nằm trong GROUPS[group].ids.
+Đề xuất đối chiếu quan hệ thành viên và dùng danh mục chương trình để xác
+định nhóm phù hợp. Căn cứ kiểm tra ngữ nghĩa và lựa chọn hợp lệ tại [5].
+
+THỨ TỰ CẢI THIỆN ĐỀ XUẤT THEO TỆP
+1. js/storage.js, ưu tiên cao nhất
+   Chặn cấu trúc mảng gây mất điểm, kiểm tra schema lồng nhau, xử lý chuyển
+   đổi lịch với báo cáo thay đổi, phát hiện lịch sử trùng và tham chiếu sai.
+2. js/grading.js, ưu tiên cao
+   Tính mô phỏng từ trạng thái đến hết kỳ được chọn. Cho mô phỏng lần cải
+   thiện chờ điểm và thay đóng góp điểm theo SCORE_RULE đang áp dụng.
+3. js/app.js và js/views.js, cùng các thay đổi trên
+   Giữ dữ liệu hiện tại tới khi file nhập được kiểm tra xong, hiển thị lỗi
+   cụ thể và danh sách thay đổi, thống nhất nhãn phạm vi thời gian mô phỏng.
+4. js/gpa.js
+   Tái sử dụng logic điểm theo kỳ cho WHATIF. Cập nhật các chú thích còn ghi
+   lấy điểm cao nhất và HK1–HK8 để phù hợp quy tắc mới cùng số kỳ động.
+5. js/data.js và js/catalog.js
+   Gắn phiên bản CTĐT/quy chế đã xác nhận cho đúng khóa. Hiện dữ liệu vẫn
+   dựa CTĐT 2025 cho ứng dụng K2026. Cần đối chiếu trước khi xác nhận dữ
+   liệu học vụ và điều kiện tốt nghiệp đầy đủ cho khóa 2026.
+6. css/style.css
+   Bố cục hai kỳ đã đạt các viewport thử. Các cải thiện tiếp theo nên tập
+   trung tương phản dòng lịch sử và điều hướng bàn phím của dialog sau khi
+   đo kiểm khả năng tiếp cận. Các hạng mục này chưa được chấm trong 80 ca.
+7. sw.js và js/pwa.js
+   Giữ việc tăng phiên bản cache khi phát hành. Bổ sung kiểm tra cập nhật
+   từ cache bản cũ và offline trên thiết bị mục tiêu trước khi triển khai.
+8. README và bộ kiểm thử
+   Bổ sung cách chạy bằng HTTP cục bộ, định dạng dữ liệu nhập, quy tắc điểm
+   và bộ kiểm thử hồi quy cho bảy nhóm vấn đề kể trên.
+
+NGUỒN CHÍNH THỨC VÀ NGUỒN KỸ THUẬT GỐC
+[1] HCMUS, QĐ 1175/QĐ-KHTN ngày 24/09/2021, Điều 14–15.
+https://www.fit.hcmus.edu.vn/vn/LinkClick.aspx?fileticket=0aFsa6RyXKQ%3D&amp;mid=787&amp;tabid=346
+Tái bản trong Sổ tay sinh viên 2025.
+https://hcmus.edu.vn/wp-content/uploads/2025/08/STSV2025_ONLINE.pdf
+[2] Unicode Consortium, UAX #15, Normalization Forms.
+https://www.unicode.org/reports/tr15/
+[3] Khoa CNTT HCMUS, Thông báo địa điểm học tập ngành TTNT áp dụng từ khóa
+2025, ngày 24/08/2025.
+https://www.fit.hcmus.edu.vn/vn/Default.aspx?id=16918&amp;tabid=292
+[4] ECMA TC39, ECMAScript, SerializeJSONArray. Thuộc tính có khóa không phải
+chỉ số mảng bị loại khi stringify một mảng.
+https://tc39.es/ecma262/multipage/structured-data.html#sec-serializejsonarray
+[5] OWASP, Input Validation Cheat Sheet, kiểm tra cấu trúc và ngữ nghĩa.
+https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
+[6] HCMUS, Quy định điểm số, xếp loại, áp dụng từ khóa tuyển 2021 trở sau.
+https://stsv.hcmus.edu.vn/quy-dinh-diem-so-xep-loai-2
+
+Nguồn kỹ thuật mô tả cơ chế hoặc nguyên tắc kiểm tra. Bằng chứng lỗi cụ thể
+là mã trong ZIP cùng các ca kiểm thử và quan sát UI nêu trên. Các đề xuất
+cải thiện là đánh giá kỹ thuật dựa trên những kết quả này.
+
+TỆP KÈM BÁO CÁO
+tests-final.txt và tests-final.json chứa 76 ca logic của bản final.
+tests-baseline.txt và tests-baseline.json chứa cùng 76 ca của bản cũ.
+comparison-summary.json chứa 80 kết quả so sánh và 4 ca bố cục.
+source-comparison.diff chứa thay đổi nguyên mã giữa hai bản.
+</pre></section><section><h2>Kết quả đầy đủ 80 tình huống</h2><div class="scroll"><table><thead><tr><th>Mã</th><th>Tình huống</th><th>Bản cũ</th><th>Bản final</th><th>Mong đợi</th><th>Thực tế bản final</th></tr></thead><tbody><tr><td>A01</td><td>Vi tích phân 1: điểm 6 HK1, cải thiện HK2, giữ lịch sử</td><td>PASS</td><td class="pass">PASS</td><td>{&quot;sem&quot;: 2, &quot;score&quot;: null, &quot;history&quot;: [{&quot;score&quot;: 6, &quot;sem&quot;: 1, &quot;kind&quot;: &quot;improve&quot;}]}</td><td>{&quot;sem&quot;: 2, &quot;score&quot;: null, &quot;history&quot;: [{&quot;score&quot;: 6, &quot;sem&quot;: 1, &quot;kind&quot;: &quot;improve&quot;}]}</td></tr><tr><td>A02</td><td>Vi tích phân 2: điểm 3 HK2, học lại HK3</td><td>PASS</td><td class="pass">PASS</td><td>{&quot;sem&quot;: 3, &quot;score&quot;: null, &quot;previous&quot;: 3}</td><td>{&quot;sem&quot;: 3, &quot;score&quot;: null, &quot;previous&quot;: 3}</td></tr><tr><td>A03</td><td>Học lại hai lần rồi đạt: 3 → 4 → 5, không cộng trùng tín chỉ</td><td>PASS</td><td class="pass">PASS</td><td>{&quot;sem&quot;: 4, &quot;history&quot;: 2, &quot;earned&quot;: 4, &quot;best&quot;: 5}</td><td>{&quot;sem&quot;: 4, &quot;history&quot;: 2, &quot;earned&quot;: 4, &quot;best&quot;: 5}</td></tr><tr><td>A04</td><td>Môn cần cải thiện có thể chọn tại mọi HK2–8</td><td>FAIL</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>A05</td><td>Môn trượt có thể chọn tại mọi HK3–8</td><td>FAIL</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>A06</td><td>Lọc HK1 vẫn xem được lần học HK1 sau khi chuyển sang HK2</td><td>FAIL</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>A07</td><td>Cancel hộp nhập kỳ không đổi dữ liệu lần học</td><td>PASS</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>A08</td><td>Từ chối kỳ cũ, cùng kỳ, số lẻ và kỳ vượt 12</td><td>PASS</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>A09</td><td>Học quá 8 kỳ: tạo lần cải thiện ở HK9 và tăng số kỳ</td><td>PASS</td><td class="pass">PASS</td><td>{&quot;sem&quot;: 9, &quot;count&quot;: 9}</td><td>{&quot;sem&quot;: 9, &quot;count&quot;: 9}</td></tr><tr><td>A10</td><td>Bấm Cancel khi hỏi hủy lần cải thiện phải giữ nguyên trạng thái và tín chỉ</td><td>FAIL</td><td class="pass">PASS</td><td>{&quot;status&quot;: &quot;improve&quot;, &quot;credits&quot;: 4}</td><td>{&quot;status&quot;: &quot;improve&quot;, &quot;credits&quot;: 4}</td></tr><tr><td>A11</td><td>Môn đã bỏ khỏi kế hoạch khi chọn học lại phải được xếp vào kỳ mới</td><td>FAIL</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>A12</td><td>Chuyển lần học về kỳ có lịch sử phải tránh đếm 2 lần cùng môn cùng kỳ</td><td>FAIL</td><td class="pass">PASS</td><td>4</td><td>4</td></tr><tr><td>A13</td><td>Lưu và tải lại còn đủ điểm, lịch sử và học kỳ</td><td>PASS</td><td class="pass">PASS</td><td>{&quot;sem&quot;: 3, &quot;previous&quot;: 6, &quot;score&quot;: 7}</td><td>{&quot;sem&quot;: 3, &quot;previous&quot;: 6, &quot;score&quot;: 7}</td></tr><tr><td>A14</td><td>Sau khi đạt, chọn Học lại được chuyển sang Học cải thiện</td><td>PASS</td><td class="pass">PASS</td><td>&quot;improve&quot;</td><td>&quot;improve&quot;</td></tr><tr><td>B01</td><td>6 môn toán dùng được luồng retake</td><td>PASS</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>B02</td><td>6 môn toán dùng được luồng improve</td><td>PASS</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>B03</td><td>10 môn cơ sở ngành dùng được luồng retake</td><td>PASS</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>B04</td><td>10 môn cơ sở ngành dùng được luồng improve</td><td>PASS</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>B05</td><td>Danh mục thêm ở kỳ sau có đầy đủ 6 môn toán bắt buộc cần học lại</td><td>FAIL</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>B06</td><td>Danh mục thêm ở kỳ sau có đủ 10 môn cơ sở ngành cần học lại</td><td>FAIL</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>B07</td><td>Môn toán tự chọn chưa thêm vẫn chọn được</td><td>PASS</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>B08</td><td>Môn toán tự chọn đã trượt vẫn chọn học lại từ danh mục kỳ sau</td><td>FAIL</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>C01</td><td>Tìm &quot;â&quot; trong Toán rời rạc</td><td>FAIL</td><td class="pass">PASS</td><td>false</td><td>false</td></tr><tr><td>C02</td><td>Tìm &quot;â&quot; trong Vi tích phân 1</td><td>PASS</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>C03</td><td>Tìm &quot;Â&quot; trong Toán rời rạc</td><td>FAIL</td><td class="pass">PASS</td><td>false</td><td>false</td></tr><tr><td>C04</td><td>Tìm &quot;â&quot; trong Toán rời rạc</td><td>FAIL</td><td class="pass">PASS</td><td>false</td><td>false</td></tr><tr><td>C05</td><td>Tìm &quot;MTH00045&quot; trong Toán rời rạc</td><td>PASS</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>C06</td><td>Tìm &quot;mth00045&quot; trong Toán rời rạc</td><td>PASS</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>C07</td><td>Tìm &quot;TOÁN RỜI RẠC&quot; trong Toán rời rạc</td><td>PASS</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>C08</td><td>Tìm &quot;zzzzzz&quot; trong Toán rời rạc</td><td>PASS</td><td class="pass">PASS</td><td>false</td><td>false</td></tr><tr><td>C09</td><td>Tìm &quot;&quot; trong Toán rời rạc</td><td>PASS</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>C10</td><td>Tìm &quot;  Toán rời rạc  &quot; trong Toán rời rạc</td><td>PASS</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>D01</td><td>Ô chọn cơ sở chỉ có Nguyễn Văn Cừ</td><td>FAIL</td><td class="pass">PASS</td><td>false</td><td>false</td></tr><tr><td>D02</td><td>Ghi chú lịch học bỏ thông tin Linh Trung</td><td>FAIL</td><td class="pass">PASS</td><td>false</td><td>false</td></tr><tr><td>D03</td><td>Lịch Nguyễn Văn Cừ thông thường vẫn kiểm tra và tính giờ đúng</td><td>PASS</td><td class="pass">PASS</td><td>{&quot;error&quot;: &quot;&quot;, &quot;label&quot;: &quot;07:00–09:30&quot;}</td><td>{&quot;error&quot;: &quot;&quot;, &quot;label&quot;: &quot;07:00–09:30&quot;}</td></tr><tr><td>R01</td><td>Điểm 0 được giữ khi đưa vào lịch sử</td><td>PASS</td><td class="pass">PASS</td><td>0</td><td>0</td></tr><tr><td>R02</td><td>Store.fix loại lịch có tiết 999 vượt phạm vi cơ sở</td><td>FAIL</td><td class="pass">PASS</td><td>0</td><td>0</td></tr><tr><td>R03</td><td>Store.fix loại lịch có tiết lẻ 1.5 ở Nguyễn Văn Cừ</td><td>FAIL</td><td class="pass">PASS</td><td>0</td><td>0</td></tr><tr><td>R04</td><td>Store.fix loại lịch có số tiết kéo dài quá tiết cuối</td><td>FAIL</td><td class="pass">PASS</td><td>0</td><td>0</td></tr><tr><td>R05</td><td>Store.fix không nhận điểm lịch sử dạng boolean true</td><td>FAIL</td><td class="pass">PASS</td><td>false</td><td>false</td></tr><tr><td>R06</td><td>Hai buổi thực sự giao giờ có cảnh báo</td><td>PASS</td><td class="pass">PASS</td><td>1</td><td>1</td></tr><tr><td>R07</td><td>Hai buổi liền kề không báo trùng</td><td>PASS</td><td class="pass">PASS</td><td>0</td><td>0</td></tr><tr><td>R08</td><td>Lịch sử điểm dưới 0 và trên 10 bị loại đúng mô tả bộ lọc</td><td>FAIL</td><td class="pass">PASS</td><td>0</td><td>0</td></tr><tr><td>G01</td><td>Điểm cải thiện giảm 8 → 6: điểm chính thức theo Điều 14 là 6</td><td>FAIL</td><td class="pass">PASS</td><td>6</td><td>6</td></tr><tr><td>G02</td><td>Điểm cải thiện giảm 8 → 3: trạng thái đạt theo điểm cuối phải là false</td><td>FAIL</td><td class="pass">PASS</td><td>false</td><td>false</td></tr><tr><td>G03</td><td>Điểm học lại tăng 3 → 6 trùng điểm chính thức lần cuối</td><td>PASS</td><td class="pass">PASS</td><td>6</td><td>6</td></tr><tr><td>G04</td><td>Điểm học lại giảm 4 → 2: điểm chính thức theo Điều 14 là 2</td><td>FAIL</td><td class="pass">PASS</td><td>2</td><td>2</td></tr><tr><td>H01</td><td>Ngừng gợi ý học lại sau khi đạt điểm lần mới</td><td>PASS</td><td class="pass">PASS</td><td>false</td><td>false</td></tr><tr><td>H02</td><td>Tiếp tục hiện học lại sau lần học lại vẫn trượt</td><td>FAIL</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>H03</td><td>Môn cải thiện trượt điểm lần mới phải hiện học lại</td><td>FAIL</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>H04</td><td>Môn cải thiện chuyển sang Đang học vẫn giữ tín chỉ lần đã đạt</td><td>FAIL</td><td class="pass">PASS</td><td>4</td><td>4</td></tr><tr><td>H05</td><td>Hoàn tác tạo lần học mới khôi phục điểm và kỳ cũ</td><td>FAIL</td><td class="pass">PASS</td><td>{&quot;sem&quot;: 1, &quot;score&quot;: 6, &quot;history&quot;: 0}</td><td>{&quot;sem&quot;: 1, &quot;score&quot;: 6, &quot;history&quot;: 0}</td></tr><tr><td>H06</td><td>Cho phép lần học mới ở biên HK12</td><td>PASS</td><td class="pass">PASS</td><td>12</td><td>12</td></tr><tr><td>H07</td><td>Từ chối lần học vượt biên HK12</td><td>PASS</td><td class="pass">PASS</td><td>12</td><td>12</td></tr><tr><td>H08</td><td>Tìm mở rộng &quot;toan roi rac&quot; trong Toán rời rạc</td><td>PASS</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>H09</td><td>Tìm mở rộng &quot;vi tich phan&quot; trong Vi tích phân 1</td><td>PASS</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>H10</td><td>Tìm mở rộng &quot;Vì&quot; trong Vi tích phân 1</td><td>FAIL</td><td class="pass">PASS</td><td>false</td><td>false</td></tr><tr><td>H11</td><td>Tìm mở rộng &quot;Vi tích phân&quot; trong Vi tích phân 1</td><td>PASS</td><td class="pass">PASS</td><td>true</td><td>true</td></tr><tr><td>I01</td><td>Từ chối courses là mảng JSON</td><td>FAIL</td><td class="fail">FAIL</td><td>false</td><td>true</td></tr><tr><td>I02</td><td>Sau nhập courses=[], nhập điểm rồi lưu/tải vẫn giữ điểm</td><td>FAIL</td><td class="fail">FAIL</td><td>6</td><td>null</td></tr><tr><td>I03</td><td>Chặn bản ghi lịch sử trùng môn và trùng kỳ, không đếm 8 TC</td><td>FAIL</td><td class="fail">FAIL</td><td>4</td><td>8</td></tr><tr><td>I04</td><td>Không tự đổi một cơ sở hoàn toàn không tồn tại thành NVC</td><td>PASS</td><td class="fail">FAIL</td><td>0</td><td>1</td></tr><tr><td>I05</td><td>Giữ cơ sở và giờ của lịch cũ LT khi đọc dữ liệu, hoặc có cờ yêu cầu xác nhận chuyển</td><td>PASS</td><td class="fail">FAIL</td><td>true</td><td>false</td></tr><tr><td>I06</td><td>Lịch cũ Linh Trung tiết 3.5 có cơ chế lưu giữ hoặc báo cáo mục bị loại</td><td>PASS</td><td class="fail">FAIL</td><td>true</td><td>false</td></tr><tr><td>I07</td><td>Nhập lịch có mã học phần lạ bị loại</td><td>FAIL</td><td class="fail">FAIL</td><td>0</td><td>1</td></tr><tr><td>I08</td><td>Nhập môn tự chọn với nhóm kiến thức sai bị loại</td><td>FAIL</td><td class="fail">FAIL</td><td>0</td><td>1</td></tr><tr><td>I09</td><td>Lịch dùng chuỗi số hợp lệ được chuyển thành số</td><td>FAIL</td><td class="pass">PASS</td><td>{&quot;day&quot;: 0, &quot;start&quot;: 1, &quot;len&quot;: 3}</td><td>{&quot;day&quot;: 0, &quot;start&quot;: 1, &quot;len&quot;: 3}</td></tr><tr><td>I10</td><td>Lịch có boolean day/start/len bị loại</td><td>PASS</td><td class="pass">PASS</td><td>0</td><td>0</td></tr><tr><td>I11</td><td>Bản ghi môn dạng mảng không gây mất điểm khi lưu</td><td>FAIL</td><td class="fail">FAIL</td><td>6</td><td>null</td></tr><tr><td>Q01</td><td>Mục tiêu đến hết HK1 phải loại điểm thật của HK2</td><td>FAIL</td><td class="fail">FAIL</td><td>6</td><td>8</td></tr><tr><td>Q02</td><td>Lần cải thiện đang chờ điểm có thể nhập điểm dự kiến</td><td>FAIL</td><td class="fail">FAIL</td><td>true</td><td>false</td></tr><tr><td>Q03</td><td>ĐTB HK cũ lấy điểm lịch sử của chính HK đó</td><td>FAIL</td><td class="pass">PASS</td><td>6</td><td>6</td></tr><tr><td>Q04</td><td>HK đang học chưa có điểm mới không lấy điểm HK cũ làm ĐTB HK mới</td><td>FAIL</td><td class="pass">PASS</td><td>null</td><td>null</td></tr><tr><td>Q05</td><td>Giả định điểm trượt giảm 4 xuống 2 phải thay điểm cũ trong ĐTB gồm môn rớt</td><td>FAIL</td><td class="pass">PASS</td><td>2</td><td>2</td></tr><tr><td>Q06</td><td>Mô phỏng chưa có dữ liệu phải hiển thị Chưa có điểm</td><td>FAIL</td><td class="pass">PASS</td><td>&quot;Chưa có điểm&quot;</td><td>&quot;Chưa có điểm&quot;</td></tr><tr><td>Q07</td><td>Điểm trung bình 4.5 hiển thị Yếu</td><td>FAIL</td><td class="pass">PASS</td><td>&quot;Yếu&quot;</td><td>&quot;Yếu&quot;</td></tr><tr><td>E01</td><td>Bố cục 1366 px</td><td>3 cột</td><td>2 cột</td><td>2 cột</td><td>2 cột</td></tr><tr><td>E02</td><td>Bố cục 1024 px</td><td>3 cột</td><td>2 cột</td><td>2 cột</td><td>2 cột</td></tr><tr><td>E03</td><td>Bố cục 800 px</td><td>2 cột</td><td>2 cột</td><td>2 cột</td><td>2 cột</td></tr><tr><td>E04</td><td>Bố cục 390 px</td><td>1 cột</td><td>1 cột</td><td>1 cột</td><td>1 cột</td></tr></tbody></table></div></section><section><h2>Nguồn đối chiếu</h2><ul><li><a href="https://www.fit.hcmus.edu.vn/vn/LinkClick.aspx?fileticket=0aFsa6RyXKQ%3D&amp;mid=787&amp;tabid=346">https://www.fit.hcmus.edu.vn/vn/LinkClick.aspx?fileticket=0aFsa6RyXKQ%3D&amp;mid=787&amp;tabid=346</a></li><li><a href="https://www.unicode.org/reports/tr15/">https://www.unicode.org/reports/tr15/</a></li><li><a href="https://www.fit.hcmus.edu.vn/vn/Default.aspx?id=16918&amp;tabid=292">https://www.fit.hcmus.edu.vn/vn/Default.aspx?id=16918&amp;tabid=292</a></li><li><a href="https://tc39.es/ecma262/multipage/structured-data.html#sec-serializejsonarray">https://tc39.es/ecma262/multipage/structured-data.html#sec-serializejsonarray</a></li><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html">https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html</a></li></ul></section><section><h2>Thay đổi nguyên mã</h2><details><summary>Mở bản so sánh mã nguồn giữa hai phiên bản</summary><pre>--- v6/css\style.css
+
++++ final/css\style.css
+
+@@ -94,7 +94,7 @@
+
+ @media(max-width:640px){.fbar{padding:12px;gap:10px}.fsearch,.fsel{flex:1 1 100%}}
+ 
+ /* Tab Kế hoạch học kỳ: 5 ô trên 1 dòng, nút Thêm bên dưới */
+-.sform{display:grid;grid-template-columns:minmax(0,1fr) 110px 150px 120px 96px 96px;gap:10px;margin-bottom:12px;align-items:end}
++.sform{display:grid;grid-template-columns:minmax(0,1fr) 110px 120px 110px 110px;gap:10px;margin-bottom:12px;align-items:end}
+ .sform select,.sform input{min-width:0;width:100%}
+ .sadd{display:block}
+ @media(max-width:640px){.sform{grid-template-columns:repeat(4,minmax(0,1fr))}.sform #sc-course{grid-column:1/-1}}
+@@ -171,7 +171,7 @@
+
+   .tcard tr.crow td:nth-child(6){grid-area:sc}.tcard input.sc{width:82px;padding:8px 6px;font-size:15px}
+   .tcard tr.crow td:nth-child(6)::before{content:&quot;Điểm hệ 10&quot;}
+   .tcard tr.crow td:nth-child(7){grid-area:gr;white-space:nowrap}
+-  .tcard tr.crow td:nth-child(7)::before{content:&quot;Chữ · Hệ 4&quot;}
++  .tcard tr.crow td:nth-child(7)::before{content:&quot;Điểm chữ&quot;}
+   .tcard tr.crow td:nth-child(8){grid-area:tg;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+   .tcard tr.crow td:nth-child(8)::before{content:&quot;Điểm mục tiêu&quot;;font-size:12.5px;color:var(--mut);font-weight:600}
+   .tcard tr.crow td:nth-child(8) input{width:72px;padding:6px;text-align:center}
+@@ -338,3 +338,31 @@
+
+   #tab-whatif .tw:not(.wf-input) td:nth-child(7)::before{content:&quot;ĐTBTL tăng&quot;}
+   #tab-whatif .tw:not(.wf-input) td::before{color:var(--mut);font-size:12px;font-weight:600}
+ }
++
++/* ---- Kế hoạch học kỳ: gom theo năm học (2 học kỳ / hàng) ---- */
++.plan-year{margin:0 0 18px}
++.plan-year-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:0 4px 8px;margin-bottom:12px;border-bottom:2px solid var(--line)}
++.plan-year-h h3{margin:0;font-size:19px;color:var(--navy)}
++.plan-year-h h3 .mut{font-size:14px;font-weight:600}
++#tab-schedule .plan-year-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
++@media(max-width:768px){#tab-schedule .plan-year-grid{grid-template-columns:minmax(0,1fr)}}
++/* ---- Cửa sổ thêm học phần: danh sách học lại / cải thiện ---- */
++.again-h{margin:4px 0 8px;font-size:15px}
++.again-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
++.again-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
++.again-row:hover{border-color:var(--acc)}
++.again-row&gt;span:first-child{display:flex;flex-direction:column;gap:2px;min-width:0}
++
++/* ---- Hộp nhập học kỳ học lại / cải thiện (giữa màn hình) ---- */
++.ag-bg{align-items:center!important;justify-content:center;padding:16px!important}
++.ag-modal{width:min(420px,100%);height:auto!important;max-height:90vh;border-radius:14px!important}
++.ag-field{display:flex;flex-direction:column;gap:6px;margin:12px 0 4px;font-weight:700}
++.ag-field input{width:100%;padding:10px 12px;font-size:20px;font-weight:700;text-align:center;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
++.ag-field input:focus{border-color:var(--acc)}
++.ag-btns{justify-content:flex-end;margin-top:12px}
++.ag-ok{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important;font-weight:700}
++[data-theme=dark] .ag-ok{color:#0f1624!important}
++
++/* Dòng lần học trước (học lại / cải thiện) ở học kỳ cũ */
++tr.crow.hrow{opacity:.78}
++@media(max-width:768px){.tcard tr.crow.hrow td:nth-child(8){display:none}}
+--- v6/js\app.js
+
++++ final/js\app.js
+
+@@ -42,10 +42,17 @@
+
+ function placeCourse(id, sem) {
+   const course = listCourses(S).find(c =&gt; c.id === id);
+   if (!course) return;
++  S.planExcluded = (S.planExcluded || []).filter(x =&gt; x !== id);   // lần học mới luôn nằm trong kế hoạch
+   if (course.added) { const item = S.added.find(a =&gt; a.id === id); if (item) item.sem = sem; }
+   else { const original = COURSES.find(c =&gt; c.id === id); if (original &amp;&amp; original.sem === sem) delete S.planSem[id]; else S.planSem[id] = sem; }
+ }
+ const ATTEMPT = { retake: &#x27;học lại&#x27;, improve: &#x27;học cải thiện&#x27; };
++// Lần học hiện tại phải ở SAU học kỳ của lần học trước gần nhất (tránh 2 lần học cùng kỳ → đếm trùng TC)
++const lastPastSem = id =&gt; Math.max(0, ...((S.courses[id] &amp;&amp; S.courses[id].history) || []).map(h =&gt; +h.sem || 0));
++const semTooEarly = (id, next) =&gt; {
++  const m = lastPastSem(id); if (!m || next &gt; m) return false;
++  render(); toast(`${id} đã học ở HK${m}: lần học hiện tại phải từ HK${m + 1} trở đi`); return true;
++};
+ function setStatus(id, v) {
+   const r = rec(id), course = listCourses(S).find(c =&gt; c.id === id), best = Grade.best(r);
+   closeStMenu();
+@@ -55,27 +62,43 @@
+
+     else if (v === &#x27;retake&#x27; &amp;&amp; best &gt;= PASS) { v = &#x27;improve&#x27;; toast(&#x27;Môn đã đạt → chuyển thành Học cải thiện&#x27;); }
+   }
+   if (ATTEMPT[v] &amp;&amp; Grade.hasCurrent(r) &amp;&amp; course) {
+-    // Bắt đầu lần học mới: lưu điểm lần này vào lịch sử, chọn học kỳ học lại / cải thiện
+-    const suggest = Math.min(MAX_SEM, course.sem + 1);
+-    const ans = prompt(`${ATTEMPT[v][0].toUpperCase() + ATTEMPT[v].slice(1)} &quot;${course.name}&quot; ở học kỳ nào?\nLần trước: HK${course.sem}, điểm ${Grade.round1(r.score).toFixed(1)} (vẫn được giữ, ĐTB lấy điểm cao nhất).\nNhập số từ ${course.sem + 1} đến ${MAX_SEM}:`, suggest);
+-    if (ans === null) return render();
+-    const next = Number(ans);
+-    if (!Number.isInteger(next) || next &lt;= course.sem || next &gt; MAX_SEM) { toast(`Học kỳ không hợp lệ: cần số nguyên từ ${course.sem + 1} đến ${MAX_SEM}`); return render(); }
+-    r.history = [...(r.history || []), { score: r.score, sem: course.sem, kind: v }];
+-    r.score = null;
+-    if (next &gt; semCount(S)) S.semCount = next;
+-    placeCourse(id, next);
+-    toast(`Đã chuyển ${course.id} sang HK${next} để ${ATTEMPT[v]}. Nhập điểm lần mới khi có.`);
++    // Bắt đầu lần học mới: mở hộp giữa màn hình để nhập học kỳ học lại / cải thiện
++    return openAgainDialog(id, v);
+   } else if (v === &#x27;&#x27; &amp;&amp; !Grade.hasCurrent(r) &amp;&amp; r.history &amp;&amp; r.history.length) {
+     // Về &quot;Chưa học&quot; khi đang có lần học mới chưa có điểm → hỏi có hủy lần học đó không
+     if (confirm(&#x27;Hủy lần học lại / cải thiện này và khôi phục điểm lần trước?&#x27;)) {
+       const h = r.history.pop(); r.score = h.score; v = &#x27;done&#x27;;
+       if (!r.history.length) delete r.history;
+       placeCourse(id, h.sem);
++    } else {   // Hủy → giữ nguyên trạng thái và tín chỉ
++      render(); const b = document.querySelector(`[data-stbtn=&quot;${id}&quot;]`); if (b) b.focus({ preventScroll: true }); return;
+     }
+   }
+   r.status = v; persist(); render();
+   const b = document.querySelector(`[data-stbtn=&quot;${id}&quot;]`); if (b) b.focus({ preventScroll: true });
++}
++
++// ---- Hộp nhập học kỳ học lại / cải thiện ----
++const AG = { open: false, id: &#x27;&#x27;, kind: &#x27;&#x27; };
++function openAgainDialog(id, kind) {
++  AG.open = true; AG.id = id; AG.kind = kind; render();
++  const i = $(&#x27;#agSem&#x27;); if (i) { i.focus(); i.select(); }
++}
++function closeAgainDialog() {
++  const id = AG.id; AG.open = false; render();
++  const b = document.querySelector(`[data-stbtn=&quot;${id}&quot;]`); if (b) b.focus({ preventScroll: true });
++}
++function confirmAgainDialog() {
++  const r = rec(AG.id), course = listCourses(S).find(c =&gt; c.id === AG.id), v = AG.kind, raw = $(&#x27;#agSem&#x27;).value, next = Number(raw);
++  if (!course) return closeAgainDialog();
++  if (raw === &#x27;&#x27; || !Number.isInteger(next) || next &lt;= course.sem || next &gt; MAX_SEM) { $(&#x27;#agErr&#x27;).textContent = `Học kỳ không hợp lệ: nhập số nguyên từ ${course.sem + 1} đến ${MAX_SEM}.`; return; }
++  AG.open = false;
++  undoable(`Đã chuyển ${course.id} sang HK${next} để ${ATTEMPT[v]}. Nhập điểm lần mới khi có.`, () =&gt; {
++    r.history = [...(r.history || []), { score: r.score, sem: course.sem, kind: v }];
++    r.score = null; r.status = v;
++    if (next &gt; semCount(S)) S.semCount = next;
++    placeCourse(AG.id, next);
++  });
+ }
+ 
+ function render() {
+@@ -91,8 +114,8 @@
+
+   document.querySelectorAll(&#x27;#tabs button&#x27;).forEach(b =&gt; b.classList.toggle(&#x27;on&#x27;, b.dataset.tab === tab));
+   const nav = $(&#x27;#tabs&#x27;), ab = $(&#x27;#tabs button.on&#x27;);   // điện thoại: menu cuộn ngang → giữ tab đang chọn trong tầm nhìn
+   if (nav &amp;&amp; ab &amp;&amp; nav.scrollWidth &gt; nav.clientWidth) nav.scrollLeft = ab.offsetLeft - (nav.clientWidth - ab.offsetWidth) / 2;
+-  const modalOpen = M.open || W.shareOpen;
+-  $(&#x27;#modal&#x27;).innerHTML = viewModal(S, M) + viewShareModal(S, st, W);
++  const modalOpen = M.open || W.shareOpen || AG.open;
++  $(&#x27;#modal&#x27;).innerHTML = viewModal(S, M) + viewShareModal(S, st, W) + viewAgainDialog(S, AG);
+   document.body.classList.toggle(&#x27;noscroll&#x27;, modalOpen);
+   document.querySelectorAll(&#x27;header.top, main&#x27;).forEach(x =&gt; { x.inert = modalOpen; });   // chặn thao tác phía sau khi cửa sổ mở
+ }
+@@ -116,6 +139,17 @@
+
+   const sem = M.sem;
+   S.added.push({ id, sem, group: M.group }); persist(); closeModal();
+   toast(`Đã thêm ${c.id} vào Học kỳ ${sem}`);
++};
++// Chọn học lại / cải thiện một môn ở học kỳ sem: lưu điểm lần trước vào lịch sử, chuyển môn sang học kỳ sem
++const studyAgain = (id, sem) =&gt; {
++  const r = rec(id), course = listCourses(S).find(c =&gt; c.id === id);
++  if (!course || course.sem &gt;= sem || !Again.kind(r)) return;
++  const kind = Grade.hasScore(r) &amp;&amp; Grade.passed(r) ? &#x27;improve&#x27; : &#x27;retake&#x27;;
++  M.open = false; M.group = &#x27;&#x27;; M.sub = &#x27;&#x27;; M.q = &#x27;&#x27;;
++  undoable(`Đã xếp ${id} ${ATTEMPT[kind]} ở HK${sem}`, () =&gt; {
++    if (Grade.hasCurrent(r)) { r.history = [...(r.history || []), { score: r.score, sem: course.sem, kind }]; r.score = null; }
++    r.status = kind; placeCourse(id, sem);
++  });
+ };
+ const removeAdded = id =&gt; undoable(`Đã gỡ ${id}`, () =&gt; {
+   S.added = S.added.filter(a =&gt; a.id !== id); S.planExcluded = S.planExcluded.filter(x =&gt; x !== id); delete S.courses[id];
+@@ -127,7 +161,7 @@
+
+   if (!Array.isArray(S.planExcluded)) S.planExcluded = [];
+   if (include) {
+     const next = +sem;
+-    if (!Number.isInteger(next) || next &lt; 1 || next &gt; semCount(S)) return;
++    if (!Number.isInteger(next) || next &lt; 1 || next &gt; semCount(S) || semTooEarly(id, next)) return;
+     S.planExcluded = S.planExcluded.filter(x =&gt; x !== id);
+     if (course.added) { const item = S.added.find(a =&gt; a.id === id); if (item) item.sem = next; }
+     else {
+@@ -143,7 +177,7 @@
+
+ }
+ function moveCourse(id, sem) {
+   const course = listCourses(S).find(c =&gt; c.id === id), next = +sem;
+-  if (!course || !Number.isInteger(next) || next &lt; 1 || next &gt; semCount(S)) return;
++  if (!course || !Number.isInteger(next) || next &lt; 1 || next &gt; semCount(S) || semTooEarly(id, next)) return;
+   if (course.added) {
+     const item = S.added.find(a =&gt; a.id === id);
+     if (item) item.sem = next;
+@@ -216,9 +250,10 @@
+
+   if (so &amp;&amp; stBtn) return setStatus(stBtn.dataset.stbtn, so.dataset.stopt);
+   if (sb) { const same = sb === stBtn; closeStMenu(); if (!same) openStMenu(sb); return; }
+   closeStMenu();
++  if (AG.open) { if (t.closest(&#x27;[data-ag-ok]&#x27;)) return confirmAgainDialog(); if (t.closest(&#x27;[data-ag-cancel]&#x27;) || t.classList.contains(&#x27;ag-bg&#x27;)) return closeAgainDialog(); return; }
+   if (W.shareOpen &amp;&amp; t.classList.contains(&#x27;wf-modal-bg&#x27;)) return closeShareCard();
+   if (M.open &amp;&amp; t.classList.contains(&#x27;mbg&#x27;)) return closeModal();           // bấm vùng tối ngoài cửa sổ
+-  const m = t.closest(&#x27;[data-add-sem],[data-grp],[data-sub],[data-back],[data-close],[data-pick],[data-rm],[data-plan-remove],[data-plan-include],[data-share-close]&#x27;);
++  const m = t.closest(&#x27;[data-add-sem],[data-grp],[data-sub],[data-back],[data-close],[data-pick],[data-again],[data-rm],[data-plan-remove],[data-plan-include],[data-share-close]&#x27;);
+   if (m) {                                                                   // closest(): nút/dòng có phần tử con bên trong
+     const k = m.dataset;
+     if (k.addSem) openModal(+k.addSem);
+@@ -227,6 +262,7 @@
+
+     else if (k.back !== undefined) { if (M.sub) M.sub = &#x27;&#x27;; else M.group = &#x27;&#x27;; M.q = &#x27;&#x27;; showModal(); }   // lùi 1 bước
+     else if (k.close !== undefined) closeModal();
+     else if (k.pick) pickCourse(k.pick);
++    else if (k.again) studyAgain(k.again, M.sem);
+     else if (k.rm) removeAdded(k.rm);
+     else if (k.planRemove) setPlanMembership(k.planRemove, false);
+     else if (k.planInclude) { const select = document.querySelector(`[data-restore-sem=&quot;${k.planInclude}&quot;]`); setPlanMembership(k.planInclude, true, select &amp;&amp; select.value); }
+@@ -256,7 +292,7 @@
+
+     if (item) undoable(`Đã xóa kịch bản “${item.name}”`, () =&gt; { Store.deleteScenario(S, W.selectedScenario); W.selectedScenario = &#x27;&#x27;; W.scenarioName = &#x27;&#x27;; });
+   }
+   else if (t.id === &#x27;sc-add&#x27;) {
+-    const e = { course: $(&#x27;#sc-course&#x27;).value, day: +$(&#x27;#sc-day&#x27;).value, campus: $(&#x27;#sc-campus&#x27;).value, type: $(&#x27;#sc-type&#x27;).value,
++    const e = { course: $(&#x27;#sc-course&#x27;).value, day: +$(&#x27;#sc-day&#x27;).value, campus: Object.keys(CAMPUS)[0], type: $(&#x27;#sc-type&#x27;).value,
+       start: Number($(&#x27;#sc-start&#x27;).value), len: Number($(&#x27;#sc-len&#x27;).value) };
+     if (!e.course) return;
+     const err = $(&#x27;#sc-start&#x27;).value === &#x27;&#x27; || $(&#x27;#sc-len&#x27;).value === &#x27;&#x27; ? &#x27;Nhập đủ tiết bắt đầu và số tiết.&#x27; : Sched.check(e.start, e.len, e.campus);
+@@ -305,6 +341,11 @@
+
+     if (e.key === &#x27;ArrowUp&#x27;) { e.preventDefault(); return o[(i - 1 + o.length) % o.length].focus(); }
+     if (e.key === &#x27;Tab&#x27;) return closeStMenu();
+   }
++  if (AG.open) {
++    if (e.key === &#x27;Escape&#x27;) { e.preventDefault(); return closeAgainDialog(); }
++    if (e.key === &#x27;Enter&#x27; &amp;&amp; e.target.id === &#x27;agSem&#x27;) { e.preventDefault(); return confirmAgainDialog(); }
++    return;
++  }
+   if (M.open || W.shareOpen) {
+     if (e.key === &#x27;Escape&#x27;) { e.preventDefault(); if (W.shareOpen) closeShareCard(); else closeModal(); return; }
+     if (M.open &amp;&amp; e.key === &#x27;Enter&#x27; &amp;&amp; e.target.dataset &amp;&amp; e.target.dataset.pick) pickCourse(e.target.dataset.pick);
+--- v6/js\data.js
+
++++ final/js\data.js
+
+@@ -53,17 +53,12 @@
+
+ const EXTRAS = [[&#x27;gdtc1&#x27;,&#x27;Thể dục 1&#x27;,2],[&#x27;gdtc2&#x27;,&#x27;Thể dục 2&#x27;,2],[&#x27;gdqp&#x27;,&#x27;Giáo dục quốc phòng – an ninh&#x27;,4],[&#x27;ngoai&#x27;,&#x27;Chuẩn Ngoại ngữ đầu ra&#x27;,0]];
+ const EXTRA_TC = EXTRAS.reduce((n, e) =&gt; n + e[2], 0);   // 8 TC chứng chỉ GDTC + GDQP-AN
+ // CN-06: giờ học từng tiết theo cơ sở (mỗi tiết 50 phút, giờ nghỉ không đều nên ghi rõ từng tiết)
+-// periods[i] = [giờ bắt đầu, giờ kết thúc] của tiết i+1. half = tiết bắt đầu lẻ (3.5, 8.5) chỉ có ở Linh Trung.
++// periods[i] = [giờ bắt đầu, giờ kết thúc] của tiết i+1. Ngành TTNT chỉ học ở cơ sở Nguyễn Văn Cừ.
+ const CAMPUS = {
+   &#x27;Nguyễn Văn Cừ&#x27;: {   // Đoàn khoa Sinh học – CNSH: 3 buổi, 15 tiết; nghỉ 10&#x27; sau tiết 3 và tiết 9
+     periods: [[&#x27;07:00&#x27;,&#x27;07:50&#x27;],[&#x27;07:50&#x27;,&#x27;08:40&#x27;],[&#x27;08:40&#x27;,&#x27;09:30&#x27;],[&#x27;09:40&#x27;,&#x27;10:30&#x27;],[&#x27;10:30&#x27;,&#x27;11:20&#x27;],[&#x27;11:20&#x27;,&#x27;12:10&#x27;],
+       [&#x27;12:50&#x27;,&#x27;13:40&#x27;],[&#x27;13:40&#x27;,&#x27;14:30&#x27;],[&#x27;14:30&#x27;,&#x27;15:20&#x27;],[&#x27;15:30&#x27;,&#x27;16:20&#x27;],[&#x27;16:20&#x27;,&#x27;17:10&#x27;],[&#x27;17:10&#x27;,&#x27;18:00&#x27;],
+       [&#x27;18:00&#x27;,&#x27;18:50&#x27;],[&#x27;18:50&#x27;,&#x27;19:40&#x27;],[&#x27;19:40&#x27;,&#x27;20:30&#x27;]]
+-  },
+-  &#x27;Linh Trung&#x27;: {      // Phòng Đào tạo: 10 tiết; chỉ công bố giờ BẮT ĐẦU → giờ kết thúc = bắt đầu + 50 phút
+-    periods: [[&#x27;07:30&#x27;,&#x27;08:20&#x27;],[&#x27;08:20&#x27;,&#x27;09:10&#x27;],[&#x27;09:20&#x27;,&#x27;10:10&#x27;],[&#x27;10:10&#x27;,&#x27;11:00&#x27;],[&#x27;11:10&#x27;,&#x27;12:00&#x27;],
+-      [&#x27;12:30&#x27;,&#x27;13:20&#x27;],[&#x27;13:20&#x27;,&#x27;14:10&#x27;],[&#x27;14:20&#x27;,&#x27;15:10&#x27;],[&#x27;15:10&#x27;,&#x27;16:00&#x27;],[&#x27;16:10&#x27;,&#x27;17:00&#x27;]],
+-    half: { 3.5: &#x27;09:45&#x27;, 8.5: &#x27;14:45&#x27; }
+   }
+ };
+ const DAYS = [&#x27;Thứ 2&#x27;,&#x27;Thứ 3&#x27;,&#x27;Thứ 4&#x27;,&#x27;Thứ 5&#x27;,&#x27;Thứ 6&#x27;,&#x27;Thứ 7&#x27;];
+--- v6/js\grading.js
+
++++ final/js\grading.js
+
+@@ -13,24 +13,33 @@
+
+   { min: 3.0, l: &#x27;D&#x27;,  cls: &#x27;D&#x27; },
+   { min: 0,   l: &#x27;F&#x27;,  cls: &#x27;F&#x27; }
+ ];
++// Quy tắc điểm khi học nhiều lần (&#x27;last&#x27; | &#x27;max&#x27;). QĐ 1175/QĐ-KHTN ngày 24/09/2021, Điều 14:
++//   khoản 1a (học lại) và 2a (học cải thiện): &quot;điểm lần học cuối là điểm chính thức của học phần&quot;.
++//   Điều 15: ĐTB và ĐTBTL tính theo điểm chính thức. → &#x27;last&#x27;. Chỉ đổi nếu quy chế áp dụng cho khóa khác.
++const SCORE_RULE = &#x27;last&#x27;;
+ const PASS = 5.0;                                               // ngưỡng đạt học phần: dưới 5.0 bắt buộc học lại
+ const Grade = {
+   round1: s =&gt; Math.round(+s * 10 + EPS) / 10,                 // điểm hệ 10 làm tròn 1 chữ số thập phân
+   ceil1: s =&gt; Math.ceil(+s * 10 - 1e-6) / 10,                  // làm tròn LÊN (điểm cần đạt)
+   band: s =&gt; { const v = Grade.round1(s); return SCALE.find(b =&gt; v &gt;= b.min) || SCALE[SCALE.length - 1]; },
+   letter: s =&gt; Grade.band(s).l,
+-  valid: v =&gt; v !== null &amp;&amp; v !== undefined &amp;&amp; v !== &#x27;&#x27; &amp;&amp; Number.isFinite(+v),
++  // Điểm hợp lệ: số (hoặc chuỗi số) trong 0–10; không nhận true/false, chuỗi rỗng, số ngoài thang
++  valid: v =&gt; (typeof v === &#x27;number&#x27; || (typeof v === &#x27;string&#x27; &amp;&amp; v.trim() !== &#x27;&#x27;)) &amp;&amp; Number.isFinite(+v) &amp;&amp; +v &gt;= 0 &amp;&amp; +v &lt;= 10,
+   // Điểm của lần học hiện tại (ô &quot;Điểm hệ 10&quot;)
+   hasCurrent: r =&gt; !!r &amp;&amp; Grade.valid(r.score),
+-  // Mọi lần học: các lần trước (history) + lần hiện tại. Điểm dùng để tính = điểm CAO NHẤT trong các lần học.
+-  scores: r =&gt; !r ? [] : [r.score, ...(Array.isArray(r.history) ? r.history.map(h =&gt; h &amp;&amp; h.score) : [])].filter(Grade.valid).map(v =&gt; Grade.round1(v)),
+-  best: r =&gt; { const a = Grade.scores(r); return a.length ? Math.max(...a) : null; },
++  // Mọi lần học theo thứ tự thời gian: các lần trước (history) rồi lần hiện tại.
++  scores: r =&gt; !r ? [] : [...(Array.isArray(r.history) ? r.history.map(h =&gt; h &amp;&amp; h.score) : []), r.score].filter(Grade.valid).map(v =&gt; Grade.round1(v)),
++  // Điểm chính thức của học phần (giữ tên `best` cho các nơi gọi cũ):
++  //   SCORE_RULE &#x27;last&#x27; → điểm LẦN HỌC CUỐI đã có điểm (QĐ 1175/QĐ-KHTN Điều 14 khoản 1a, 2a)
++  //   SCORE_RULE &#x27;max&#x27;  → điểm cao nhất các lần học (quy tắc cũ)
++  // Lần học mới chưa có điểm → vẫn dùng điểm lần trước.
++  best: r =&gt; { const a = Grade.scores(r); return !a.length ? null : SCORE_RULE === &#x27;max&#x27; ? Math.max(...a) : a[a.length - 1]; },
+   hasScore: r =&gt; Grade.best(r) !== null,
+   // Đạt: có điểm ≥ PASS (5.0), hoặc &#x27;Đã xong&#x27; mà không có điểm (miễn / đạt không điểm). Dưới 5.0 = không đạt, phải học lại.
+   passed: r =&gt; !!r &amp;&amp; (Grade.hasScore(r) ? Grade.best(r) &gt;= PASS : r.status === &#x27;done&#x27;),
+   // Môn tích lũy: đã xong / học lại / học cải thiện và đạt — định nghĩa DUY NHẤT dùng cho TC, ĐTBTL và What-if.
+-  // Học cải thiện chưa có điểm mới vẫn giữ điểm đạt cũ.
+-  accumulated: r =&gt; !!r &amp;&amp; (r.status === &#x27;done&#x27; || r.status === &#x27;retake&#x27; || r.status === &#x27;improve&#x27;) &amp;&amp; Grade.passed(r)
++  // Học cải thiện chưa có điểm mới vẫn giữ điểm đạt cũ — kể cả khi lần học mới đang ở trạng thái &quot;Đang học&quot;.
++  accumulated: r =&gt; !!r &amp;&amp; (r.status === &#x27;done&#x27; || r.status === &#x27;retake&#x27; || r.status === &#x27;improve&#x27; || (Array.isArray(r.history) &amp;&amp; r.history.length &gt; 0)) &amp;&amp; Grade.passed(r)
+ };
+ 
+ // ---- Số học kỳ: mặc định 8, người dùng có thể thêm tới MAX_SEM (học quá 4 năm) ----
+@@ -40,7 +49,30 @@
+
+ 
+ // ---- Tìm kiếm tiếng Việt: bỏ dấu, không phân biệt hoa thường (&quot;ti&quot; khớp &quot;Vi tích phân&quot;) ----
+ const norm = s =&gt; String(s).normalize(&#x27;NFD&#x27;).replace(/[̀-ͯ]/g, &#x27;&#x27;).replace(/đ/g, &#x27;d&#x27;).replace(/Đ/g, &#x27;d&#x27;).toLowerCase();
+-const matchQ = (c, q) =&gt; !q || norm(c.id + &#x27; &#x27; + c.name).includes(norm(q).trim());
++// Gõ không dấu → khớp mọi dấu (&quot;ti&quot; khớp &quot;tí&quot;, &quot;tỉ&quot;). Ký tự CÓ dấu phải khớp đúng dấu (&quot;â&quot; không khớp &quot;a&quot; trong &quot;Toán rời rạc&quot;).
++const low = s =&gt; String(s).normalize(&#x27;NFC&#x27;).toLowerCase();
++const charOk = (h, q) =&gt; h === q || (norm(q) === q &amp;&amp; norm(h) === q);
++const matchQ = (c, q) =&gt; {
++  const Q = [...low(q).trim()]; if (!Q.length) return true;
++  const H = [...low(c.id + &#x27; &#x27; + c.name)];
++  for (let i = 0; i + Q.length &lt;= H.length; i++) if (Q.every((ch, j) =&gt; charOk(H[i + j], ch))) return true;
++  return false;
++};
++
++// ---- Học lại / học cải thiện ở học kỳ sau ----
++// Môn được hiện để chọn học lại ở các học kỳ SAU học kỳ đang xếp, cho đến khi đạt:
++//   • có điểm dưới 5.0 (chưa đạt) → bắt buộc Học lại
++//   • đã đánh dấu &quot;Học lại&quot; / &quot;Học cải thiện&quot; → Học lại / Học cải thiện
++const Again = {
++  kind(r) {
++    if (!r) return &#x27;&#x27;;
++    if (Grade.hasScore(r) &amp;&amp; !Grade.passed(r)) return &#x27;retake&#x27;;
++    if (r.status === &#x27;retake&#x27;) return Grade.passed(r) ? &#x27;&#x27; : &#x27;retake&#x27;;            // học lại đã đạt → thôi hiện
++    if (r.status === &#x27;improve&#x27;) return r.history &amp;&amp; r.history.length &amp;&amp; Grade.hasCurrent(r) ? &#x27;&#x27; : &#x27;improve&#x27;;   // đã có điểm lần cải thiện → thôi hiện
++    return &#x27;&#x27;;
++  },
++  list: (state, sem) =&gt; listCourses(state).filter(c =&gt; c.sem &lt; sem &amp;&amp; Again.kind(state.courses[c.id]))
++};
+ 
+ // ---- CN-06: lịch học — giờ tiết, kiểm tra dữ liệu nhập và trùng tiết ----
+ const MAX_LEN = 6, PERIOD_MIN = 50;
+@@ -142,7 +174,7 @@
+
+   FLOOR: 5,                                        // SRS: mỗi HP phải ≥ 5.0
+   rank(avg) {
+     const t = Object.entries(WHATIF.targets).sort((a, b) =&gt; b[1] - a[1]).find(([, v]) =&gt; avg + EPS &gt;= v);
+-    return t ? t[0] : &#x27;Chưa đạt hạng&#x27;;
++    return t ? t[0] : avg + EPS &gt;= 4 ? &#x27;Yếu&#x27; : &#x27;Kém&#x27;;   // QĐ 1175 Điều 15.2b: loại không đạt — Yếu (4 đến cận 5), Kém (dưới 4)
+   },
+   // Học phần được nhập điểm giả định: chưa có điểm đạt (chưa học / đang học / bị F cần học lại)
+   pending: (c, courses = {}) =&gt; !Grade.passed(courses[c.id]),
+@@ -156,18 +188,22 @@
+
+       const s = real !== null ? real : simulated ? Grade.round1(raw) : null;
+       if (simulated) {                                   // ĐTB gồm môn rớt: điểm thử thay điểm rớt cũ nếu cao hơn
+         const fail = Grade.hasScore(record) ? Grade.best(record) : null;
+-        if (fail === null) { dAll += s * c.tc; nAll += c.tc; } else if (s &gt; fail) dAll += (s - fail) * c.tc;
++        if (fail === null) { dAll += s * c.tc; nAll += c.tc; } else if (SCORE_RULE !== &#x27;max&#x27; || s &gt; fail) dAll += (s - fail) * c.tc;   // &#x27;last&#x27;: điểm thử thay điểm cũ
+       }
+       if (s !== null &amp;&amp; s &gt;= PASS &amp;&amp; (real !== null || simulated)) {
+         if (real === null) { a += s * c.tc; n += c.tc; }
+       } else if (simulated &amp;&amp; s &lt; PASS) skipped++;
+-      // ĐTB học kỳ đang chọn: tính CẢ môn dưới 5.0 (điểm thử nếu có, nếu không lấy điểm thật)
+-      const termScore = simulated ? s : Grade.hasScore(record) ? Grade.best(record) : null;
+-      if (semester &amp;&amp; termScore !== null &amp;&amp; String(c.sem) === String(semester)) { termS += termScore * c.tc; termN += c.tc; }
++      // ĐTB học kỳ đang chọn: tính CẢ môn dưới 5.0. Mỗi lần học tính ở đúng học kỳ của nó (khớp bảng ĐTB theo học kỳ):
++      // lần hiện tại → điểm thử nếu có, nếu không lấy điểm thật của lần này; các lần trước → điểm trong lịch sử.
++      if (semester) {
++        const termScore = String(c.sem) !== String(semester) ? null : simulated ? s : Grade.hasCurrent(record) ? Grade.round1(record.score) : null;
++        if (termScore !== null) { termS += termScore * c.tc; termN += c.tc; }
++        (record.history || []).filter(h =&gt; String(h.sem) === String(semester)).forEach(h =&gt; { termS += Grade.round1(h.score) * c.tc; termN += c.tc; });
++      }
+     });
+     const N = st.N + n, avg = N ? (st.S + a) / N : 0, NA = (st.Nall || 0) + nAll;
+     return {
+-      avg, rank: WHATIF.rank(avg), tc: N, added: n, skipped, avgAll: NA ? ((st.Sall || 0) + dAll) / NA : 0, tcAll: NA,
++      avg, rank: N ? WHATIF.rank(avg) : &#x27;Chưa có điểm&#x27;, tc: N, added: n, skipped, avgAll: NA ? ((st.Sall || 0) + dAll) / NA : 0, tcAll: NA,
+       addedS: a, termAvg10: termN ? termS / termN : null, termCredits: termN
+     };
+   },
+@@ -202,8 +238,8 @@
+
+ // Điểm mục tiêu nhập ở tab Học phần (state.courses[id].target). Môn đã có điểm thật mà điểm mục tiêu LỚN HƠN
+ // điểm thật → đề xuất học cải thiện (môn F → bắt buộc học lại). Chỉ mô phỏng, không ghi vào điểm thật.
+ const IMPROVE = {
+-  hasTarget: r =&gt; !!r &amp;&amp; r.target !== null &amp;&amp; r.target !== undefined &amp;&amp; r.target !== &#x27;&#x27; &amp;&amp; Number.isFinite(+r.target),
+-  // Thay điểm môn bằng điểm mục tiêu → tổng mới (luật lấy điểm cao nhất: chỉ khi mục tiêu &gt; điểm cũ)
++  hasTarget: r =&gt; !!r &amp;&amp; Grade.valid(r.target),
++  // Thay điểm môn bằng điểm mục tiêu → tổng mới (chỉ đề xuất khi mục tiêu &gt; điểm chính thức hiện tại)
+   _shift(x) {
+     const t = x.target, newIn = t &gt;= PASS;                 // điểm mới có được tính tích lũy không
+     if (x.counted) return newIn ? { S: (t - x.old) * x.tc, N: 0 } : { S: 0, N: 0 };
+@@ -226,6 +262,6 @@
+
+     list.sort((a, b) =&gt; a.sem - b.sem || a.old - b.old);
+     const tot = list.reduce((t, x) =&gt; { const d = IMPROVE._shift(x); t.S += d.S; t.N += d.N; return t; }, { S: st.S, N: st.N });
+     const avg10 = IMPROVE._avg(tot.S, tot.N);
+-    return { list, avg10, rank: WHATIF.rank(avg10) };
++    return { list, avg10, rank: tot.N ? WHATIF.rank(avg10) : &#x27;Chưa có điểm&#x27; };
+   }
+ };
+--- v6/js\storage.js
+
++++ final/js\storage.js
+
+@@ -21,8 +21,12 @@
+
+     s.planExcluded = [...new Set(s.planExcluded.map(id =&gt; ID_ALIAS[id] || id).filter(id =&gt; validPlanCourses.has(id)))];
+     // Lịch học: bỏ mục sai tiết (tránh tràn giao diện khi sửa tay file JSON), mặc định loại &quot;Lý thuyết&quot;
+     s.schedule = (Array.isArray(s.schedule) ? s.schedule : [])
+-      .filter(e =&gt; e &amp;&amp; CAMPUS[e.campus] &amp;&amp; DAYS[e.day] !== undefined &amp;&amp; +e.start &gt;= 1 &amp;&amp; Number.isInteger(+e.len) &amp;&amp; +e.len &gt;= 1 &amp;&amp; +e.len &lt;= MAX_LEN)   // giữ lịch cũ, giờ được tính theo bảng tiết của cơ sở
+-      .map(e =&gt; ({ ...e, start: +e.start, len: +e.len, type: CLASS_TYPES[e.type] ? e.type : &#x27;lt&#x27;, course: ID_ALIAS[e.course] || e.course }));
++      .map(e =&gt; e &amp;&amp; !CAMPUS[e.campus] ? { ...e, campus: Object.keys(CAMPUS)[0] } : e)   // cơ sở cũ (Linh Trung) → Nguyễn Văn Cừ
++      // Kiểm tra lại như form nhập (Sched.check): tiết bắt đầu nguyên trong bảng tiết, 1–6 tiết, tiết cuối không vượt bảng tiết
++      .filter(e =&gt; e &amp;&amp; CAMPUS[e.campus] &amp;&amp; Number.isInteger(+e.day) &amp;&amp; DAYS[+e.day] !== undefined
++        &amp;&amp; [e.start, e.len, e.day].every(v =&gt; (typeof v === &#x27;number&#x27; || (typeof v === &#x27;string&#x27; &amp;&amp; v.trim() !== &#x27;&#x27;)))
++        &amp;&amp; Sched.check(+e.start, +e.len, e.campus) === &#x27;&#x27;)
++      .map(e =&gt; ({ ...e, day: +e.day, start: +e.start, len: +e.len, type: CLASS_TYPES[e.type] ? e.type : &#x27;lt&#x27;, course: ID_ALIAS[e.course] || e.course }));
+     // Điều kiện phụ: dữ liệu cũ chỉ có 1 ô GDTC → coi như đạt cả Thể dục 1 và 2
+     if (s.extras.gdtc) { s.extras.gdtc1 = s.extras.gdtc1 ?? true; s.extras.gdtc2 = s.extras.gdtc2 ?? true; }
+     delete s.extras.gdtc;
+@@ -31,8 +35,30 @@
+
+       if (!r || typeof r !== &#x27;object&#x27;) return;
+       r.history = (Array.isArray(r.history) ? r.history : [])
+         .filter(h =&gt; h &amp;&amp; Grade.valid(h.score) &amp;&amp; Number.isInteger(+h.sem) &amp;&amp; +h.sem &gt;= 1 &amp;&amp; +h.sem &lt;= MAX_SEM)
+-        .map(h =&gt; ({ score: Math.min(10, Math.max(0, +h.score)), sem: +h.sem, kind: h.kind === &#x27;improve&#x27; ? &#x27;improve&#x27; : &#x27;retake&#x27; }));
++        .map(h =&gt; ({ score: +h.score, sem: +h.sem, kind: h.kind === &#x27;improve&#x27; ? &#x27;improve&#x27; : &#x27;retake&#x27; }))
++        .sort((a, b) =&gt; a.sem - b.sem);   // theo thứ tự thời gian → &quot;lần học cuối&quot; đúng
+       if (!r.history.length) delete r.history;
++      // Điểm sai (true, -5, 20…) → bỏ, không ép kiểu hay kẹp. Môn &quot;Đã xong&quot; mất điểm thì không được coi là
++      // &quot;đạt không điểm&quot;: nếu còn lần học trước → xem như lần học mới chưa có điểm; nếu không → &quot;Chưa học&quot;.
++      const hadScore = r.score !== null &amp;&amp; r.score !== undefined &amp;&amp; r.score !== &#x27;&#x27;;
++      if (Grade.valid(r.score)) r.score = +r.score;
++      else { r.score = null; if (hadScore &amp;&amp; r.status === &#x27;done&#x27;) r.status = r.history ? r.history[r.history.length - 1].kind : &#x27;&#x27;; }
++      // Điểm mục tiêu: chỉ giữ giá trị hợp lệ 0–10
++      if (r.target !== undefined &amp;&amp; r.target !== null) r.target = Grade.valid(r.target) ? Grade.round1(+r.target) : null;
++    });
++    // Lần học hiện tại phải ở SAU mọi lần học trước. File nhập sai thứ tự → dời lần hiện tại sang kỳ kế tiếp;
++    // nếu không còn kỳ để dời (đã ở MAX_SEM) thì bỏ các lần học trước không hợp lệ.
++    const curSem = id =&gt; { const a = s.added.find(x =&gt; x.id === id); if (a) return a.sem; const c = COURSES.find(x =&gt; x.id === id); return c ? (s.planSem[id] || c.sem) : null; };
++    Object.entries(s.courses).forEach(([id, r]) =&gt; {
++      if (!r || !r.history) return;
++      const cur = curSem(id); if (cur === null) return;
++      const last = r.history[r.history.length - 1].sem;
++      if (last &lt; cur) return;
++      if (last &lt; MAX_SEM) {
++        const a = s.added.find(x =&gt; x.id === id);
++        if (a) a.sem = last + 1;
++        else if (COURSES.find(x =&gt; x.id === id).sem === last + 1) delete s.planSem[id]; else s.planSem[id] = last + 1;
++      } else { r.history = r.history.filter(h =&gt; h.sem &lt; cur); if (!r.history.length) delete r.history; }
+     });
+     // Số học kỳ: không nhỏ hơn học kỳ lớn nhất đang có môn
+     const used = [...s.added.map(a =&gt; a.sem), ...Object.values(s.planSem),
+@@ -44,7 +70,7 @@
+
+         const assumed = {};
+         Object.entries(x.assumed &amp;&amp; typeof x.assumed === &#x27;object&#x27; ? x.assumed : {}).forEach(([id, score]) =&gt; {
+           const key = ID_ALIAS[id] || id;
+-          if (knownCourses.has(key) &amp;&amp; score !== &#x27;&#x27; &amp;&amp; Number.isFinite(+score)) assumed[key] = Math.min(10, Math.max(0, +score));
++          if (knownCourses.has(key) &amp;&amp; Grade.valid(score)) assumed[key] = +score;   // điểm thử sai → bỏ, không ép kiểu hay kẹp
+         });
+         return {
+           id: String(x.id || `scenario-${i + 1}`), name: x.name.trim().slice(0, 48) || `Kịch bản ${i + 1}`,
+--- v6/js\views.js
+
++++ final/js\views.js
+
+@@ -3,7 +3,7 @@
+
+ const esc = s =&gt; String(s).replace(/[&amp;&lt;&gt;&quot;]/g, c =&gt; ({ &#x27;&amp;&#x27;: &#x27;&amp;amp;&#x27;, &#x27;&lt;&#x27;: &#x27;&amp;lt;&#x27;, &#x27;&gt;&#x27;: &#x27;&amp;gt;&#x27;, &#x27;&quot;&#x27;: &#x27;&amp;quot;&#x27; }[c]));
+ const typeChip = t =&gt; `&lt;span class=&quot;ty ty-${t}&quot;&gt;${t}&lt;/span&gt;`;
+ // Học lại: điểm dưới 5.0 bắt buộc học lại. Học cải thiện: điểm ≥ 5.0 nhưng thấp hơn điểm mục tiêu.
+-// Cả hai: điểm lần trước được giữ trong lịch sử, điểm tính ĐTBTL = điểm cao nhất các lần học.
++// Cả hai: điểm lần trước được giữ trong lịch sử, điểm tính ĐTBTL = điểm lần học cuối (SCORE_RULE trong grading.js).
+ const STATUSES = [[&#x27;&#x27;, &#x27;Chưa học&#x27;, &#x27;none&#x27;], [&#x27;doing&#x27;, &#x27;Đang học&#x27;, &#x27;doing&#x27;], [&#x27;done&#x27;, &#x27;Đã xong&#x27;, &#x27;done&#x27;], [&#x27;retake&#x27;, &#x27;Học lại&#x27;, &#x27;retake&#x27;], [&#x27;improve&#x27;, &#x27;Học cải thiện&#x27;, &#x27;improve&#x27;]];
+ const semOpts = (S, cur) =&gt; semList(S).map(i =&gt; `&lt;option value=&quot;${i}&quot; ${+cur === i ? &#x27;selected&#x27; : &#x27;&#x27;}&gt;${i}&lt;/option&gt;`).join(&#x27;&#x27;);
+ const ICON_SEARCH = &#x27;&lt;svg viewBox=&quot;0 0 24 24&quot; width=&quot;20&quot; height=&quot;20&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2.4&quot; stroke-linecap=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;&lt;circle cx=&quot;11&quot; cy=&quot;11&quot; r=&quot;7&quot;/&gt;&lt;path d=&quot;m20 20-3.5-3.5&quot;/&gt;&lt;/svg&gt;&#x27;;
+@@ -30,7 +30,10 @@
+
+   const card = (attr, title, line) =&gt; `&lt;button class=&quot;gcard&quot; ${attr}&gt;&lt;b&gt;${title}&lt;/b&gt;&lt;span class=&quot;mut&quot;&gt;${line}&lt;/span&gt;&lt;/button&gt;`;
+   let body;
+   if (step === 1) {
+-    body = `&lt;div class=&quot;mb&quot;&gt;&lt;p class=&quot;mut&quot;&gt;Môn đã có trong bảng muốn học lại / học cải thiện: chọn trạng thái &lt;b&gt;Học lại&lt;/b&gt; hoặc &lt;b&gt;Học cải thiện&lt;/b&gt; ở tab Học phần, không cần thêm lại.&lt;/p&gt;&lt;div class=&quot;gcards&quot;&gt;${groupsFor(M.sem).map(([k, x]) =&gt; card(`data-grp=&quot;${k}&quot;`, esc(x.name), `${x.subs ? `${x.subs.length} ${x.unit}` : `${x.ids.length} học phần`}${M.sem &lt; x.from ? ` · khuyến nghị từ HK${x.from}` : &#x27;&#x27;}`)).join(&#x27;&#x27;)}&lt;/div&gt;&lt;/div&gt;`;
++    // Môn học lại / cải thiện từ các học kỳ trước (gồm cả môn Toán, cơ sở ngành… cố định trong CTĐT)
++    const again = Again.list(S, M.sem).map(c =&gt; { const r = S.courses[c.id], k = Again.kind(r), b = Grade.best(r);
++      return `&lt;button class=&quot;again-row&quot; data-again=&quot;${c.id}&quot;&gt;&lt;span&gt;&lt;b&gt;${esc(c.name)}&lt;/b&gt;&lt;span class=&quot;mut&quot;&gt;${c.id} · ${c.tc} TC · đang ở HK${c.sem}${b !== null ? ` · điểm ${b.toFixed(1)}` : &#x27;&#x27;}&lt;/span&gt;&lt;/span&gt;&lt;span class=&quot;badge ${k === &#x27;retake&#x27; ? &#x27;no&#x27; : &#x27;wn&#x27;}&quot;&gt;${k === &#x27;retake&#x27; ? &#x27;Học lại&#x27; : &#x27;Học cải thiện&#x27;}&lt;/span&gt;&lt;/button&gt;`; }).join(&#x27;&#x27;);
++    body = `&lt;div class=&quot;mb&quot;&gt;${again ? `&lt;h4 class=&quot;again-h&quot;&gt;Học lại / Học cải thiện ở HK${M.sem}&lt;/h4&gt;&lt;div class=&quot;again-list&quot;&gt;${again}&lt;/div&gt;&lt;h4 class=&quot;again-h&quot;&gt;Thêm học phần mới&lt;/h4&gt;` : &#x27;&#x27;}&lt;div class=&quot;gcards&quot;&gt;${groupsFor(M.sem).map(([k, x]) =&gt; card(`data-grp=&quot;${k}&quot;`, esc(x.name), `${x.subs ? `${x.subs.length} ${x.unit}` : `${x.ids.length} học phần`}${M.sem &lt; x.from ? ` · khuyến nghị từ HK${x.from}` : &#x27;&#x27;}`)).join(&#x27;&#x27;)}&lt;/div&gt;&lt;/div&gt;`;
+   } else if (step === 2) {
+     body = `&lt;div class=&quot;mt&quot;&gt;&lt;button class=&quot;pill&quot; data-back=&quot;1&quot;&gt;← Quay lại&lt;/button&gt;&lt;/div&gt;
+       &lt;div class=&quot;mb&quot;&gt;&lt;div class=&quot;gcards&quot;&gt;${g.subs.map(x =&gt; card(`data-sub=&quot;${x.key}&quot;`, esc(x.name), `${esc(x.desc)} · ${x.ids.length} học phần`)).join(&#x27;&#x27;)}&lt;/div&gt;&lt;/div&gt;`;
+@@ -75,7 +78,7 @@
+
+       &lt;div&gt;&lt;span class=&quot;dnum&quot;&gt;${allTc}&lt;/span&gt; &lt;span class=&quot;mut dden&quot;&gt;/ ${goalTc} TC&lt;/span&gt;&lt;/div&gt;
+       &lt;span class=&quot;mut&quot;&gt;Gồm GDTC + GDQP-AN: ${exTc} TC&lt;/span&gt;&lt;/div&gt;
+     &lt;div class=&quot;card dstat&quot;&gt;&lt;div class=&quot;row dtop&quot;&gt;&lt;span class=&quot;dlabel&quot;&gt;ĐTB tích lũy (thang 10)&lt;/span&gt;&lt;span class=&quot;dico&quot;&gt;ĐTB&lt;/span&gt;&lt;/div&gt;
+-      &lt;div&gt;&lt;span class=&quot;dnum&quot;&gt;${st.avg10.toFixed(2)}&lt;/span&gt; &lt;span class=&quot;mut dden&quot;&gt;/ 10&lt;/span&gt;${st.N ? ` &lt;span class=&quot;badge ${WHATIF.rank(st.avg10) === &#x27;Chưa đạt hạng&#x27; ? &#x27;wn&#x27; : &#x27;ok&#x27;}&quot;&gt;${WHATIF.rank(st.avg10)}&lt;/span&gt;` : &#x27;&#x27;}&lt;/div&gt;
++      &lt;div&gt;&lt;span class=&quot;dnum&quot;&gt;${st.avg10.toFixed(2)}&lt;/span&gt; &lt;span class=&quot;mut dden&quot;&gt;/ 10&lt;/span&gt;${st.N ? ` &lt;span class=&quot;badge ${st.avg10 + EPS &lt; PASS ? &#x27;wn&#x27; : &#x27;ok&#x27;}&quot;&gt;${WHATIF.rank(st.avg10)}&lt;/span&gt;` : &#x27;&#x27;}&lt;/div&gt;
+       &lt;div class=&quot;dbar&quot;&gt;&lt;i style=&quot;width:${pct(st.avg10, 10)}%&quot;&gt;&lt;/i&gt;&lt;/div&gt;
+       &lt;span class=&quot;mut&quot;&gt;Tính trên ${st.N} TC có điểm&lt;/span&gt;&lt;/div&gt;
+     &lt;div class=&quot;card dstat&quot;&gt;&lt;div class=&quot;row dtop&quot;&gt;&lt;span class=&quot;dlabel&quot;&gt;Điều kiện phụ&lt;/span&gt;&lt;span class=&quot;mut&quot;&gt;Bấm để đánh dấu&lt;/span&gt;&lt;/div&gt;
+@@ -99,12 +102,20 @@
+
+   for (const sem of semList(S)) {   // luôn hiện đủ các học kỳ (mặc định HK1–HK8), mỗi học kỳ có nút &quot;Thêm học phần&quot; ở cuối
+     if (f.sem &amp;&amp; sem != f.sem) continue;
+     const list = all.filter(c =&gt; c.sem === sem &amp;&amp; matchQ(c, f.q) &amp;&amp; (!f.block || c.block == f.block));
+-    if (filtering &amp;&amp; !list.length) continue;   // đang tìm/lọc khối: ẩn học kỳ rỗng và nút thêm
++    // Lần học trước của môn đã chuyển sang kỳ sau (học lại / cải thiện) → dòng chỉ xem ở kỳ cũ
++    // next = học kỳ của lần học KẾ TIẾP (lần sau trong lịch sử, hoặc lần hiện tại)
++    const hist = all.flatMap(c =&gt; ((S.courses[c.id] || {}).history || []).map((h, i, a) =&gt; ({ c, h, next: i + 1 &lt; a.length ? a[i + 1].sem : c.sem })).filter(x =&gt; x.h.sem === sem))
++      .filter(({ c }) =&gt; matchQ(c, f.q) &amp;&amp; (!f.block || c.block == f.block));
++    if (filtering &amp;&amp; !list.length &amp;&amp; !hist.length) continue;   // đang tìm/lọc khối: ẩn học kỳ rỗng và nút thêm
+     rows += `&lt;tr class=&quot;sem&quot;&gt;&lt;td colspan=&quot;9&quot;&gt;Học kỳ ${sem}&lt;/td&gt;&lt;/tr&gt;`;
+-    if (!list.length) rows += `&lt;tr class=&quot;empty&quot;&gt;&lt;td colspan=&quot;9&quot;&gt;Chưa có học phần.&lt;/td&gt;&lt;/tr&gt;`;
++    if (!list.length &amp;&amp; !hist.length) rows += `&lt;tr class=&quot;empty&quot;&gt;&lt;td colspan=&quot;9&quot;&gt;Chưa có học phần.&lt;/td&gt;&lt;/tr&gt;`;
++    hist.forEach(({ c, h, next }) =&gt; {
++      rows += `&lt;tr class=&quot;crow hrow&quot;&gt;&lt;td class=&quot;code&quot;&gt;${c.id}&lt;/td&gt;&lt;td&gt;${esc(c.name)}&lt;br&gt;&lt;span class=&quot;badge hist&quot;&gt;Lần học HK${h.sem} · đã ${h.kind === &#x27;improve&#x27; ? &#x27;học cải thiện&#x27; : &#x27;học lại&#x27;} ở HK${next}&lt;/span&gt;&lt;/td&gt;&lt;td class=&quot;c&quot;&gt;${c.tc}&lt;/td&gt;&lt;td class=&quot;c&quot;&gt;${typeChip(c.type)}&lt;/td&gt;
++      &lt;td&gt;&lt;span class=&quot;mut&quot;&gt;Lần trước&lt;/span&gt;&lt;/td&gt;&lt;td&gt;${Grade.round1(h.score).toFixed(1)}&lt;/td&gt;&lt;td&gt;${gradeChip({ score: h.score })}&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;`;
++    });
+     list.forEach(c =&gt; {
+       const r = S.courses[c.id] || {}, st = r.status || &#x27;&#x27;, off = !st &amp;&amp; !Grade.hasScore(r), best = Grade.best(r);
+-      const past = (r.history || []).map(h =&gt; `&lt;span class=&quot;badge hist&quot; title=&quot;Điểm lần học trước, vẫn được giữ. ĐTB lấy điểm cao nhất.&quot;&gt;Lần trước HK${h.sem}: ${Grade.round1(h.score).toFixed(1)}&lt;/span&gt;`).join(&#x27; &#x27;);
++      const past = (r.history || []).map(h =&gt; `&lt;span class=&quot;badge hist&quot; title=&quot;Điểm lần học trước, vẫn được giữ trong lịch sử. ĐTB lấy điểm lần học cuối.&quot;&gt;Lần trước HK${h.sem}: ${Grade.round1(h.score).toFixed(1)}&lt;/span&gt;`).join(&#x27; &#x27;);
+       rows += `&lt;tr class=&quot;crow&quot;&gt;&lt;td class=&quot;code&quot;&gt;${c.id}&lt;/td&gt;&lt;td&gt;${esc(c.name)}${past ? `&lt;br&gt;${past}` : &#x27;&#x27;}&lt;/td&gt;&lt;td class=&quot;c&quot;&gt;${c.tc}&lt;/td&gt;&lt;td class=&quot;c&quot;&gt;${typeChip(c.type)}&lt;/td&gt;
+       &lt;td&gt;${(() =&gt; { const x = STATUSES.find(a =&gt; a[0] === st) || STATUSES[0]; return `&lt;button type=&quot;button&quot; class=&quot;stbtn st-${x[2]}&quot; data-stbtn=&quot;${c.id}&quot; aria-haspopup=&quot;listbox&quot; aria-expanded=&quot;false&quot;&gt;&lt;span class=&quot;dot&quot;&gt;&lt;/span&gt;${x[1]}&lt;/button&gt;`; })()}&lt;/td&gt;
+       &lt;td&gt;&lt;input class=&quot;sc${off ? &#x27; off&#x27; : &#x27;&#x27;}&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;10&quot; step=&quot;0.1&quot; data-sc=&quot;${c.id}&quot; aria-label=&quot;Điểm ${c.id}&quot; value=&quot;${Grade.hasCurrent(r) ? r.score : &#x27;&#x27;}&quot; placeholder=&quot;${r.history &amp;&amp; r.history.length ? &#x27;Lần mới&#x27; : &#x27;0–10&#x27;}&quot;&gt;&lt;/td&gt;&lt;td&gt;${gradeChip(r)}&lt;/td&gt;
+@@ -112,7 +123,7 @@
+
+         : best !== null &amp;&amp; IMPROVE.hasTarget(r) &amp;&amp; Grade.round1(r.target) &gt; best &amp;&amp; st !== &#x27;improve&#x27; ? &#x27; &lt;span class=&quot;badge wn&quot; title=&quot;Điểm mục tiêu cao hơn điểm thật&quot;&gt;Nên cải thiện&lt;/span&gt;&#x27; : &#x27;&#x27;}&lt;/td&gt;
+       &lt;td&gt;${c.added ? `&lt;button class=&quot;pill rm&quot; data-rm=&quot;${c.id}&quot; title=&quot;Gỡ học phần này khỏi bảng&quot;&gt;Gỡ&lt;/button&gt;` : &#x27;&#x27;}&lt;/td&gt;&lt;/tr&gt;`;
+     });
+-    if (!filtering) rows += `&lt;tr class=&quot;addrow&quot;&gt;&lt;td colspan=&quot;9&quot;&gt;&lt;button class=&quot;pill&quot; data-add-sem=&quot;${sem}&quot;&gt;+ Thêm học phần&lt;/button&gt;${sem === n &amp;&amp; n &gt; MIN_SEM &amp;&amp; !list.length ? ` &lt;button class=&quot;pill rm&quot; data-rm-term=&quot;1&quot; title=&quot;Xóa học kỳ trống cuối cùng&quot;&gt;Xóa Học kỳ ${n}&lt;/button&gt;` : &#x27;&#x27;}&lt;/td&gt;&lt;/tr&gt;`;
++    if (!filtering) rows += `&lt;tr class=&quot;addrow&quot;&gt;&lt;td colspan=&quot;9&quot;&gt;&lt;button class=&quot;pill&quot; data-add-sem=&quot;${sem}&quot;&gt;+ Thêm học phần&lt;/button&gt;${sem === n &amp;&amp; n &gt; MIN_SEM &amp;&amp; !list.length &amp;&amp; !hist.length ? ` &lt;button class=&quot;pill rm&quot; data-rm-term=&quot;1&quot; title=&quot;Xóa học kỳ trống cuối cùng&quot;&gt;Xóa Học kỳ ${n}&lt;/button&gt;` : &#x27;&#x27;}&lt;/td&gt;&lt;/tr&gt;`;
+   }
+   if (!filtering &amp;&amp; !f.sem) rows += `&lt;tr class=&quot;addrow&quot;&gt;&lt;td colspan=&quot;9&quot;&gt;${n &lt; MAX_SEM ? `&lt;button class=&quot;pill&quot; data-add-term=&quot;1&quot;&gt;+ Thêm học kỳ ${n + 1}&lt;/button&gt; &lt;span class=&quot;mut&quot;&gt;Dùng khi học quá ${MIN_SEM} học kỳ (tối đa ${MAX_SEM}).&lt;/span&gt;` : `&lt;span class=&quot;mut&quot;&gt;Đã đạt tối đa ${MAX_SEM} học kỳ.&lt;/span&gt;`}&lt;/td&gt;&lt;/tr&gt;`;
+   const fsel = (id, label, all, items, cur) =&gt; `&lt;label class=&quot;fsel&quot;&gt;&lt;span class=&quot;fl&quot;&gt;${label}&lt;/span&gt;&lt;select id=&quot;${id}&quot;&gt;&lt;option value=&quot;&quot;&gt;${all}&lt;/option&gt;${items.map(([v, t]) =&gt; opt(v, t, cur)).join(&#x27;&#x27;)}&lt;/select&gt;&lt;/label&gt;`;
+@@ -120,12 +131,12 @@
+
+     ${fsel(&#x27;fsem&#x27;, &#x27;Học kỳ kiến nghị&#x27;, `Tất cả (HK1 – HK${n})`, semList(S).map(i =&gt; [i, &#x27;Học kỳ &#x27; + i]), f.sem)}
+     ${fsel(&#x27;fblock&#x27;, &#x27;Khối kiến thức&#x27;, &#x27;Tất cả khối kiến thức&#x27;, Object.entries(BLOCKS).map(([k, b]) =&gt; [k, b.name]), f.block)}&lt;/div&gt;
+     &lt;div id=&quot;ctable&quot;&gt;&lt;div class=&quot;card tw tcard&quot;&gt;&lt;table&gt;&lt;tr class=&quot;hd&quot;&gt;&lt;th&gt;Mã HP&lt;/th&gt;&lt;th&gt;Tên học phần&lt;/th&gt;&lt;th class=&quot;c&quot;&gt;TC&lt;/th&gt;&lt;th class=&quot;c&quot;&gt;Loại&lt;/th&gt;&lt;th&gt;Trạng thái&lt;/th&gt;&lt;th&gt;Điểm hệ 10&lt;/th&gt;&lt;th&gt;Điểm chữ&lt;/th&gt;&lt;th&gt;Điểm mục tiêu&lt;/th&gt;&lt;th&gt;&lt;/th&gt;&lt;/tr&gt;${rows || &#x27;&lt;tr&gt;&lt;td colspan=&quot;9&quot;&gt;Không có học phần khớp bộ lọc.&lt;/td&gt;&lt;/tr&gt;&#x27;}&lt;/table&gt;
+-    &lt;p class=&quot;mut foot&quot;&gt;&lt;b&gt;BB&lt;/b&gt; = Bắt buộc · &lt;b&gt;TC&lt;/b&gt; = Tự chọn · Học lại / cải thiện: giữ điểm cũ, lấy điểm cao nhất.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;`;
++    &lt;p class=&quot;mut foot&quot;&gt;&lt;b&gt;BB&lt;/b&gt; = Bắt buộc · &lt;b&gt;TC&lt;/b&gt; = Tự chọn · Học lại / cải thiện: giữ điểm cũ trong lịch sử, tính điểm lần học cuối.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;`;
+ }
+ 
+ function viewSchedule(S) {   // CN-06 – kế hoạch học phần theo học kỳ + lịch Portal
+   const plan = Plan.analyze(S), all = listCourses(S);
+-  const semesterCards = Object.entries(plan.semesters).map(([sem, item]) =&gt; {
++  const semCard = (sem, item) =&gt; {
+     const warnings = item.warnings.map(w =&gt; `&lt;div class=&quot;dwarn&quot;&gt;&lt;span class=&quot;badge ${w.level}&quot;&gt;${w.level === &#x27;no&#x27; ? &#x27;!&#x27; : &#x27;·&#x27;}&lt;/span&gt;&lt;span&gt;${esc(w.text)}&lt;/span&gt;&lt;/div&gt;`).join(&#x27;&#x27;);
+     const rows = item.courses.map(c =&gt; `&lt;div class=&quot;plan-course row&quot;&gt;&lt;span&gt;&lt;b&gt;${esc(c.name)}&lt;/b&gt;&lt;br&gt;&lt;span class=&quot;mut&quot;&gt;${c.id} · ${c.tc} TC&lt;/span&gt;&lt;/span&gt;
+       &lt;label class=&quot;mut&quot;&gt;Học kỳ &lt;select data-plan-sem=&quot;${c.id}&quot; aria-label=&quot;Chuyển ${esc(c.name)} sang học kỳ&quot;&gt;${semOpts(S, sem)}&lt;/select&gt;&lt;/label&gt;
+@@ -135,24 +146,29 @@
+
+       &lt;div class=&quot;dhead&quot;&gt;&lt;b&gt;${item.credits} TC&lt;/b&gt;&lt;span class=&quot;mut&quot;&gt;/ ${PLAN_LIMITS.recommended} TC khuyến nghị&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;dbar&quot;&gt;&lt;i style=&quot;width:${width}%&quot;&gt;&lt;/i&gt;&lt;/div&gt;
+       ${item.credits &gt; PLAN_LIMITS.maximum ? `&lt;p&gt;&lt;span class=&quot;badge no&quot;&gt;Vượt trần tham khảo ${PLAN_LIMITS.maximum} TC&lt;/span&gt;&lt;/p&gt;` : item.credits &gt; PLAN_LIMITS.recommended ? `&lt;p&gt;&lt;span class=&quot;badge wn&quot;&gt;Vượt mức khuyến nghị ${PLAN_LIMITS.recommended} TC&lt;/span&gt;&lt;/p&gt;` : &#x27;&#x27;}
+       ${warnings ? `&lt;div class=&quot;plan-warnings&quot;&gt;${warnings}&lt;/div&gt;` : &#x27;&lt;p class=&quot;mut&quot;&gt;Không có cảnh báo.&lt;/p&gt;&#x27;}${rows}&lt;/div&gt;`;
++  };
++  // Gom 2 học kỳ thành 1 năm học (HK1–HK2 = Năm 1 …), mỗi năm một hàng 2 cột
++  const sems = semList(S), START_YEAR = 2026;
++  const semesterCards = Array.from({ length: Math.ceil(sems.length / 2) }, (_, y) =&gt; {
++    const pair = sems.slice(y * 2, y * 2 + 2), tc = pair.reduce((n, s) =&gt; n + plan.semesters[s].credits, 0);
++    return `&lt;section class=&quot;plan-year&quot;&gt;&lt;div class=&quot;plan-year-h&quot;&gt;&lt;h3&gt;Năm học ${y + 1} &lt;span class=&quot;mut&quot;&gt;(${START_YEAR + y} – ${START_YEAR + y + 1})&lt;/span&gt;&lt;/h3&gt;&lt;span class=&quot;mut&quot;&gt;${pair.map(s =&gt; &#x27;HK&#x27; + s).join(&#x27; · &#x27;)} · ${tc} TC&lt;/span&gt;&lt;/div&gt;
++      &lt;div class=&quot;grid plan-grid plan-year-grid&quot;&gt;${pair.map(s =&gt; semCard(s, plan.semesters[s])).join(&#x27;&#x27;)}&lt;/div&gt;&lt;/section&gt;`;
+   }).join(&#x27;&#x27;);
+   const unplanned = plan.unplanned.length ? `&lt;div class=&quot;card plan-unplanned&quot;&gt;&lt;h3&gt;Học phần chưa xếp vào kế hoạch&lt;/h3&gt;${plan.unplanned.map(c =&gt; `&lt;div class=&quot;plan-course row&quot;&gt;&lt;span&gt;&lt;b&gt;${esc(c.name)}&lt;/b&gt;&lt;br&gt;&lt;span class=&quot;mut&quot;&gt;${c.id} · ${c.tc} TC&lt;/span&gt;&lt;/span&gt;
+     &lt;label class=&quot;mut&quot;&gt;Học kỳ &lt;select data-restore-sem=&quot;${c.id}&quot; aria-label=&quot;Học kỳ để xếp lại ${esc(c.name)}&quot;&gt;${semOpts(S, c.sem)}&lt;/select&gt;&lt;/label&gt;&lt;button class=&quot;pill&quot; data-plan-include=&quot;${c.id}&quot;&gt;Thêm lại&lt;/button&gt;&lt;/div&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;` : &#x27;&#x27;;
+-  const campus = Object.keys(CAMPUS);
+   // Chỉ cho chọn môn đang học: trạng thái &quot;Đang học&quot;, hoặc Học lại / Học cải thiện chưa có điểm lần mới
+   const studying = all.filter(c =&gt; { const r = S.courses[c.id]; return r &amp;&amp; (r.status === &#x27;doing&#x27; || ((r.status === &#x27;retake&#x27; || r.status === &#x27;improve&#x27;) &amp;&amp; !Grade.hasCurrent(r))); });
+   const items = S.schedule.map((e, i) =&gt; ({ ...e, i })), clash = Sched.clashSet(S.schedule), cn = id =&gt; (all.find(c =&gt; c.id === id) || {}).name || id;
+   const scheduledBar = Math.min(100, Math.round(plan.plannedCredits / TOTAL_TC * 100));
+   return `&lt;div class=&quot;card plan-overview&quot;&gt;&lt;div class=&quot;row&quot;&gt;&lt;div&gt;&lt;h3&gt;Kế hoạch tín chỉ theo học kỳ&lt;/h3&gt;&lt;span class=&quot;mut&quot;&gt;Mặc định theo &lt;a href=&quot;${CTDT_TTNT_2025.url}&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;${CTDT_TTNT_2025.title}&lt;/a&gt;. Có thể điều chỉnh để lập kế hoạch cá nhân.&lt;/span&gt;&lt;/div&gt;&lt;b&gt;${plan.plannedCredits} / ${TOTAL_TC} TC&lt;/b&gt;&lt;/div&gt;
+     &lt;div class=&quot;dbar&quot;&gt;&lt;i style=&quot;width:${scheduledBar}%&quot;&gt;&lt;/i&gt;&lt;/div&gt;&lt;p class=&quot;mut&quot;&gt;Đã xếp ${plan.plannedCredits} TC · yêu cầu tốt nghiệp ${TOTAL_TC} TC. Ngưỡng tải học kỳ trong ứng dụng: ${PLAN_LIMITS.recommended} TC khuyến nghị, ${PLAN_LIMITS.maximum} TC trần tham khảo. Cảnh báo vàng về học phần học trước chỉ là gợi ý, không phải điều kiện đăng ký; ${CTDT_TTNT_2025.note}&lt;/p&gt;&lt;/div&gt;
+-    ${unplanned}&lt;div class=&quot;grid plan-grid&quot;&gt;${semesterCards}&lt;/div&gt;
++    ${unplanned}${semesterCards}
+     &lt;div class=&quot;card&quot;&gt;&lt;h3&gt;Lịch học trong tuần&lt;/h3&gt;${studying.length ? &#x27;&#x27; : &#x27;&lt;p class=&quot;mut&quot;&gt;Chưa có môn &quot;Đang học&quot;. Đặt trạng thái ở tab Học phần trước.&lt;/p&gt;&#x27;}&lt;div class=&quot;sform&quot;&gt;
+     &lt;select id=&quot;sc-course&quot; aria-label=&quot;Học phần đang học&quot; ${studying.length ? &#x27;&#x27; : &#x27;disabled&#x27;}&gt;${studying.map(c =&gt; `&lt;option value=&quot;${c.id}&quot;&gt;${c.id} – ${esc(c.name)}&lt;/option&gt;`).join(&#x27;&#x27;) || &#x27;&lt;option value=&quot;&quot;&gt;Chưa có môn đang học&lt;/option&gt;&#x27;}&lt;/select&gt;
+     &lt;select id=&quot;sc-day&quot; aria-label=&quot;Thứ&quot;&gt;${DAYS.map((d, i) =&gt; `&lt;option value=&quot;${i}&quot;&gt;${d}&lt;/option&gt;`).join(&#x27;&#x27;)}&lt;/select&gt;
+-    &lt;select id=&quot;sc-campus&quot; aria-label=&quot;Cơ sở&quot;&gt;${campus.map(c =&gt; `&lt;option&gt;${c}&lt;/option&gt;`).join(&#x27;&#x27;)}&lt;/select&gt;
+     &lt;select id=&quot;sc-type&quot; aria-label=&quot;Loại buổi học&quot;&gt;${Object.entries(CLASS_TYPES).map(([k, v]) =&gt; `&lt;option value=&quot;${k}&quot;&gt;${v}&lt;/option&gt;`).join(&#x27;&#x27;)}&lt;/select&gt;
+-    &lt;label class=&quot;sfl&quot;&gt;&lt;span class=&quot;mut&quot;&gt;Tiết bắt đầu&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;sc-start&quot; min=&quot;1&quot; max=&quot;15&quot; step=&quot;0.5&quot; value=&quot;1&quot; aria-label=&quot;Tiết bắt đầu&quot;&gt;&lt;/label&gt;&lt;label class=&quot;sfl&quot;&gt;&lt;span class=&quot;mut&quot;&gt;Số tiết&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;sc-len&quot; min=&quot;1&quot; max=&quot;${MAX_LEN}&quot; step=&quot;1&quot; value=&quot;3&quot; aria-label=&quot;Số tiết&quot;&gt;&lt;/label&gt;&lt;/div&gt;
+-    &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;mut&quot;&gt;Nguyễn Văn Cừ: tiết 1–${periodCount(&#x27;Nguyễn Văn Cừ&#x27;)} · Linh Trung: tiết 1–${periodCount(&#x27;Linh Trung&#x27;)} (có 3.5, 8.5) · tối đa ${MAX_LEN} tiết/buổi.&lt;/span&gt;&lt;button class=&quot;pill sadd&quot; id=&quot;sc-add&quot; ${studying.length ? &#x27;&#x27; : &#x27;disabled&#x27;}&gt;Thêm buổi học&lt;/button&gt;&lt;/div&gt;&lt;p class=&quot;sc-err&quot; id=&quot;sc-err&quot; role=&quot;alert&quot;&gt;&lt;/p&gt;&lt;/div&gt;
++    &lt;label class=&quot;sfl&quot;&gt;&lt;span class=&quot;mut&quot;&gt;Tiết bắt đầu&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;sc-start&quot; min=&quot;1&quot; max=&quot;${periodCount(&#x27;Nguyễn Văn Cừ&#x27;)}&quot; step=&quot;1&quot; value=&quot;1&quot; aria-label=&quot;Tiết bắt đầu&quot;&gt;&lt;/label&gt;&lt;label class=&quot;sfl&quot;&gt;&lt;span class=&quot;mut&quot;&gt;Số tiết&lt;/span&gt;&lt;input type=&quot;number&quot; id=&quot;sc-len&quot; min=&quot;1&quot; max=&quot;${MAX_LEN}&quot; step=&quot;1&quot; value=&quot;3&quot; aria-label=&quot;Số tiết&quot;&gt;&lt;/label&gt;&lt;/div&gt;
++    &lt;div class=&quot;row&quot;&gt;&lt;span class=&quot;mut&quot;&gt;Cơ sở Nguyễn Văn Cừ: tiết 1–${periodCount(&#x27;Nguyễn Văn Cừ&#x27;)} · tối đa ${MAX_LEN} tiết/buổi.&lt;/span&gt;&lt;button class=&quot;pill sadd&quot; id=&quot;sc-add&quot; ${studying.length ? &#x27;&#x27; : &#x27;disabled&#x27;}&gt;Thêm buổi học&lt;/button&gt;&lt;/div&gt;&lt;p class=&quot;sc-err&quot; id=&quot;sc-err&quot; role=&quot;alert&quot;&gt;&lt;/p&gt;&lt;/div&gt;
+     ${clash.size ? `&lt;div class=&quot;card&quot;&gt;&lt;div class=&quot;dwarn&quot;&gt;&lt;span class=&quot;badge no&quot;&gt;!&lt;/span&gt;&lt;span&gt;Có ${clash.size} buổi học bị trùng giờ (đánh dấu đỏ).&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;` : &#x27;&#x27;}
+     &lt;div class=&quot;grid&quot;&gt;${DAYS.map((d, di) =&gt; `&lt;div class=&quot;card&quot;&gt;&lt;h3&gt;${d}&lt;/h3&gt;${items.filter(e =&gt; e.day == di).sort((a, b) =&gt; a.start - b.start).map(e =&gt; `&lt;div class=&quot;row${clash.has(e.i) ? &#x27; sclash&#x27; : &#x27;&#x27;}&quot;&gt;&lt;span&gt;&lt;b&gt;${esc(cn(e.course))}&lt;/b&gt; &lt;span class=&quot;badge ty-${e.type || &#x27;lt&#x27;}&quot;&gt;${CLASS_TYPES[e.type] || CLASS_TYPES.lt}&lt;/span&gt;${clash.has(e.i) ? &#x27; &lt;span class=&quot;badge no&quot;&gt;Trùng tiết&lt;/span&gt;&#x27; : &#x27;&#x27;}&lt;br&gt;&lt;span class=&quot;mut&quot;&gt;${Sched.label(e)} · tiết ${e.start}–${Math.floor(e.start) + e.len - 1} · ${esc(e.campus)}&lt;/span&gt;&lt;/span&gt;&lt;button class=&quot;pill&quot; data-del=&quot;${e.i}&quot;&gt;Xóa&lt;/button&gt;&lt;/div&gt;`).join(&#x27;&#x27;) || &#x27;&lt;span class=&quot;mut&quot;&gt;Chưa có lịch.&lt;/span&gt;&#x27;}&lt;/div&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;`;
+ }
+@@ -178,7 +194,7 @@
+
+   const progress = Math.min(100, Math.round((st.tc + pr.added) / TOTAL_TC * 100));
+   return `&lt;div class=&quot;wf-results&quot;&gt;
+     &lt;div class=&quot;card wf-main&quot;&gt;&lt;div class=&quot;row&quot;&gt;&lt;h3&gt;Điểm cần đạt cho mục tiêu&lt;/h3&gt;${need.done ? &#x27;&#x27; : `&lt;span class=&quot;badge ${status[0]}&quot;&gt;${status[1]}&lt;/span&gt;`}&lt;/div&gt;&lt;div class=&quot;big&quot;&gt;${need.status === &#x27;select-term&#x27; ? &#x27;—&#x27; : need.done ? `${need.x.toFixed(2)} &lt;span class=&quot;badge ${status[0]}&quot;&gt;${status[1]}&lt;/span&gt;` : need.ok ? need.x.toFixed(2) : &#x27;Không khả thi&#x27;}&lt;/div&gt;&lt;span class=&quot;mut&quot;&gt;${needText}&lt;/span&gt;&lt;/div&gt;
+-    &lt;div class=&quot;card&quot;&gt;&lt;h3&gt;ĐTBTL tích lũy dự báo&lt;/h3&gt;&lt;div class=&quot;big&quot;&gt;${pr.avg.toFixed(2)} &lt;span class=&quot;badge ${pr.rank === &#x27;Chưa đạt hạng&#x27; ? &#x27;wn&#x27; : &#x27;ok&#x27;}&quot;&gt;${pr.rank}&lt;/span&gt;&lt;/div&gt;&lt;span class=&quot;mut&quot;&gt;Hiện tại ${st.avg10.toFixed(2)} · tính trên ${pr.tc} TC có điểm&lt;/span&gt;
++    &lt;div class=&quot;card&quot;&gt;&lt;h3&gt;ĐTBTL tích lũy dự báo&lt;/h3&gt;&lt;div class=&quot;big&quot;&gt;${pr.avg.toFixed(2)} &lt;span class=&quot;badge ${!pr.tc || pr.avg + EPS &lt; PASS ? &#x27;wn&#x27; : &#x27;ok&#x27;}&quot;&gt;${pr.rank}&lt;/span&gt;&lt;/div&gt;&lt;span class=&quot;mut&quot;&gt;Hiện tại ${st.avg10.toFixed(2)} · tính trên ${pr.tc} TC có điểm&lt;/span&gt;
+       ${probation ? `&lt;p&gt;&lt;span class=&quot;badge no&quot;&gt;ĐTB gồm môn rớt ${pr.avgAll.toFixed(2)}, dưới ${AVG_MIN.toFixed(1)}&lt;/span&gt;&lt;/p&gt;` : &#x27;&#x27;}${pr.skipped ? `&lt;p class=&quot;mut&quot;&gt;${pr.skipped} điểm giả định dưới ${PASS.toFixed(1)} không được tính tích lũy.&lt;/p&gt;` : &#x27;&#x27;}&lt;/div&gt;
+     &lt;div class=&quot;card&quot;&gt;&lt;h3&gt;ĐTB học kỳ đang chọn&lt;/h3&gt;&lt;div class=&quot;big&quot;&gt;${W.sem &amp;&amp; pr.termAvg10 !== null ? pr.termAvg10.toFixed(2) : &#x27;—&#x27;}&lt;/div&gt;&lt;span class=&quot;mut&quot;&gt;${periodText}&lt;/span&gt;&lt;/div&gt;
+     &lt;div class=&quot;card&quot;&gt;&lt;div class=&quot;row&quot;&gt;&lt;h3&gt;Kết quả mô phỏng&lt;/h3&gt;&lt;span class=&quot;badge ${pr.tcAll === 0 ? &#x27;wn&#x27; : probation ? &#x27;no&#x27; : &#x27;ok&#x27;}&quot;&gt;${pr.tcAll === 0 ? &#x27;Chưa đủ dữ liệu&#x27; : probation ? &#x27;Cần theo dõi học vụ&#x27; : &#x27;Đạt ngưỡng &#x27; + AVG_MIN.toFixed(1)}&lt;/span&gt;&lt;/div&gt;
+@@ -214,6 +230,24 @@
+
+     ${viewImprove(S, st)}&lt;/div&gt;`;
+ }
+ 
++// Hộp chọn học kỳ khi chuyển trạng thái sang Học lại / Học cải thiện (hiện giữa màn hình)
++function viewAgainDialog(S, AG) {
++  if (!AG.open) return &#x27;&#x27;;
++  const c = listCourses(S).find(x =&gt; x.id === AG.id), r = S.courses[AG.id];
++  if (!c || !r) return &#x27;&#x27;;
++  const title = AG.kind === &#x27;retake&#x27; ? &#x27;Học lại&#x27; : &#x27;Học cải thiện&#x27;, from = c.sem + 1;
++  return `&lt;div class=&quot;mbg ag-bg&quot;&gt;&lt;div class=&quot;modal ag-modal&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-labelledby=&quot;agTitle&quot; tabindex=&quot;-1&quot;&gt;
++    &lt;div class=&quot;mh&quot;&gt;&lt;div&gt;&lt;h3 id=&quot;agTitle&quot;&gt;${title}: ${esc(c.name)}&lt;/h3&gt;&lt;span class=&quot;mut&quot;&gt;${c.id} · ${c.tc} TC&lt;/span&gt;&lt;/div&gt;&lt;button class=&quot;pill&quot; data-ag-cancel aria-label=&quot;Đóng&quot;&gt;✕&lt;/button&gt;&lt;/div&gt;
++    &lt;div class=&quot;mb&quot;&gt;
++      &lt;p class=&quot;mut&quot;&gt;Lần trước: &lt;b&gt;HK${c.sem}&lt;/b&gt; · điểm &lt;b&gt;${Grade.round1(r.score).toFixed(1)}&lt;/b&gt; (vẫn được giữ trong lịch sử; khi có điểm lần mới, ĐTB lấy điểm lần mới kể cả khi thấp hơn).&lt;/p&gt;
++      &lt;label class=&quot;ag-field&quot;&gt;&lt;span&gt;Học kỳ muốn ${title.toLowerCase()}&lt;/span&gt;
++        &lt;input id=&quot;agSem&quot; type=&quot;number&quot; min=&quot;${from}&quot; max=&quot;${MAX_SEM}&quot; step=&quot;1&quot; value=&quot;${Math.min(MAX_SEM, from)}&quot; inputmode=&quot;numeric&quot;&gt;&lt;/label&gt;
++      &lt;span class=&quot;mut&quot;&gt;Nhập số từ ${from} đến ${MAX_SEM}.&lt;/span&gt;
++      &lt;p class=&quot;sc-err&quot; id=&quot;agErr&quot; role=&quot;alert&quot;&gt;&lt;/p&gt;
++      &lt;div class=&quot;row ag-btns&quot;&gt;&lt;button class=&quot;pill&quot; data-ag-cancel&gt;Hủy&lt;/button&gt;&lt;button class=&quot;pill ag-ok&quot; data-ag-ok&gt;Xác nhận&lt;/button&gt;&lt;/div&gt;
++    &lt;/div&gt;&lt;/div&gt;&lt;/div&gt;`;
++}
++
+ function viewShareModal(S, st, W) {
+   if (!W.shareOpen) return &#x27;&#x27;;
+   const all = listCourses(S), pr = WHATIF.predict(st, W.assumed, all, S.courses, W.sem);
+@@ -240,7 +274,7 @@
+
+   return `&lt;div class=&quot;card&quot; style=&quot;margin-top:14px&quot;&gt;${head}
+     &lt;p class=&quot;mut&quot;&gt;Các môn có điểm mục tiêu cao hơn điểm thật.&lt;/p&gt;
+     &lt;div class=&quot;tw&quot;&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;Tên học phần&lt;/th&gt;&lt;th class=&quot;c&quot;&gt;HK&lt;/th&gt;&lt;th class=&quot;c&quot;&gt;TC&lt;/th&gt;&lt;th&gt;Điểm thật&lt;/th&gt;&lt;th&gt;Điểm mục tiêu&lt;/th&gt;&lt;th&gt;Cần tăng&lt;/th&gt;&lt;th&gt;ĐTBTL tăng&lt;/th&gt;&lt;/tr&gt;${rows}&lt;/table&gt;&lt;/div&gt;
+-    &lt;p&gt;Nếu học cải thiện cả ${r.list.length} môn đạt điểm mục tiêu: ĐTBTL ${st.avg10.toFixed(2)} → &lt;b&gt;${r.avg10.toFixed(2)}&lt;/b&gt; &lt;span class=&quot;badge ${r.rank === &#x27;Chưa đạt hạng&#x27; ? &#x27;wn&#x27; : &#x27;ok&#x27;}&quot;&gt;${r.rank}&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;`;
++    &lt;p&gt;Nếu học cải thiện cả ${r.list.length} môn đạt điểm mục tiêu: ĐTBTL ${st.avg10.toFixed(2)} → &lt;b&gt;${r.avg10.toFixed(2)}&lt;/b&gt; &lt;span class=&quot;badge ${r.avg10 + EPS &lt; PASS ? &#x27;wn&#x27; : &#x27;ok&#x27;}&quot;&gt;${r.rank}&lt;/span&gt;&lt;/p&gt;&lt;/div&gt;`;
+ }
+ 
+ function viewData(S) {   // CN-04 + CN-05
+--- v6/sw.js
+
++++ final/sw.js
+
+@@ -1,5 +1,5 @@
+
+ // Bump CACHE_NAME when publishing a new app shell so installed copies refresh assets.
+-const CACHE_NAME = &#x27;k2026-app-shell-v13&#x27;;
++const CACHE_NAME = &#x27;k2026-app-shell-v16&#x27;;
+ const CACHE_PREFIX = &#x27;k2026-app-shell-&#x27;;
+ const APP_SHELL = [
+   &#x27;index.html&#x27;,</pre></details></section></main></html>

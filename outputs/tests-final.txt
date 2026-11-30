@@ -1,0 +1,316 @@
+KIEM THU k2026-v6 — 28/11/2026
+Domain functions and controller change/status flows run from unmodified ZIP source in Node VM. DOM and native dialogs are mocked. Browser checks reported separately. Percent is passed/total scenarios in this audit, not official hidden-test coverage.
+
+Học lại và học cải thiện: 14/14 (100%)
+Các môn toán và cơ sở ngành: 8/8 (100%)
+Tìm kiếm: 10/10 (100%)
+Cơ sở học: 2/2 (100%)
+Dữ liệu và lịch học, ca biên: 9/9 (100%)
+Đối chiếu QĐ 1175, cần xác nhận áp dụng riêng K2026: 4/4 (100%)
+Mở rộng học lại và tìm kiếm: 11/11 (100%)
+Mở rộng nhập và chuyển đổi dữ liệu: 2/11 (18.2%)
+Mở rộng mô phỏng điểm: 5/7 (71.4%)
+
+A01 PASS — Vi tích phân 1: điểm 6 HK1, cải thiện HK2, giữ lịch sử
+Expected: {"sem":2,"score":null,"history":[{"score":6,"sem":1,"kind":"improve"}]}
+Actual: {"sem":2,"score":null,"history":[{"score":6,"sem":1,"kind":"improve"}]}
+
+A02 PASS — Vi tích phân 2: điểm 3 HK2, học lại HK3
+Expected: {"sem":3,"score":null,"previous":3}
+Actual: {"sem":3,"score":null,"previous":3}
+
+A03 PASS — Học lại hai lần rồi đạt: 3 → 4 → 5, không cộng trùng tín chỉ
+Expected: {"sem":4,"history":2,"earned":4,"best":5}
+Actual: {"sem":4,"history":2,"earned":4,"best":5}
+
+A04 PASS — Môn cần cải thiện có thể chọn tại mọi HK2–8
+Expected: true
+Actual: true
+
+A05 PASS — Môn trượt có thể chọn tại mọi HK3–8
+Expected: true
+Actual: true
+
+A06 PASS — Lọc HK1 vẫn xem được lần học HK1 sau khi chuyển sang HK2
+Expected: true
+Actual: true
+
+A07 PASS — Cancel hộp nhập kỳ không đổi dữ liệu lần học
+Expected: true
+Actual: true
+
+A08 PASS — Từ chối kỳ cũ, cùng kỳ, số lẻ và kỳ vượt 12
+Expected: true
+Actual: true
+
+A09 PASS — Học quá 8 kỳ: tạo lần cải thiện ở HK9 và tăng số kỳ
+Expected: {"sem":9,"count":9}
+Actual: {"sem":9,"count":9}
+
+A10 PASS — Bấm Cancel khi hỏi hủy lần cải thiện phải giữ nguyên trạng thái và tín chỉ
+Expected: {"status":"improve","credits":4}
+Actual: {"status":"improve","credits":4}
+
+A11 PASS — Môn đã bỏ khỏi kế hoạch khi chọn học lại phải được xếp vào kỳ mới
+Expected: true
+Actual: true
+
+A12 PASS — Chuyển lần học về kỳ có lịch sử phải tránh đếm 2 lần cùng môn cùng kỳ
+Expected: 4
+Actual: 4
+
+A13 PASS — Lưu và tải lại còn đủ điểm, lịch sử và học kỳ
+Expected: {"sem":3,"previous":6,"score":7}
+Actual: {"sem":3,"previous":6,"score":7}
+
+A14 PASS — Sau khi đạt, chọn Học lại được chuyển sang Học cải thiện
+Expected: "improve"
+Actual: "improve"
+
+B01 PASS — 6 môn toán dùng được luồng retake
+Expected: true
+Actual: true
+
+B02 PASS — 6 môn toán dùng được luồng improve
+Expected: true
+Actual: true
+
+B03 PASS — 10 môn cơ sở ngành dùng được luồng retake
+Expected: true
+Actual: true
+
+B04 PASS — 10 môn cơ sở ngành dùng được luồng improve
+Expected: true
+Actual: true
+
+B05 PASS — Danh mục thêm ở kỳ sau có đầy đủ 6 môn toán bắt buộc cần học lại
+Expected: true
+Actual: true
+
+B06 PASS — Danh mục thêm ở kỳ sau có đủ 10 môn cơ sở ngành cần học lại
+Expected: true
+Actual: true
+
+B07 PASS — Môn toán tự chọn chưa thêm vẫn chọn được
+Expected: true
+Actual: true
+
+B08 PASS — Môn toán tự chọn đã trượt vẫn chọn học lại từ danh mục kỳ sau
+Expected: true
+Actual: true
+
+C01 PASS — Tìm "â" trong Toán rời rạc
+Expected: false
+Actual: false
+
+C02 PASS — Tìm "â" trong Vi tích phân 1
+Expected: true
+Actual: true
+
+C03 PASS — Tìm "Â" trong Toán rời rạc
+Expected: false
+Actual: false
+
+C04 PASS — Tìm "â" trong Toán rời rạc
+Expected: false
+Actual: false
+
+C05 PASS — Tìm "MTH00045" trong Toán rời rạc
+Expected: true
+Actual: true
+
+C06 PASS — Tìm "mth00045" trong Toán rời rạc
+Expected: true
+Actual: true
+
+C07 PASS — Tìm "TOÁN RỜI RẠC" trong Toán rời rạc
+Expected: true
+Actual: true
+
+C08 PASS — Tìm "zzzzzz" trong Toán rời rạc
+Expected: false
+Actual: false
+
+C09 PASS — Tìm "" trong Toán rời rạc
+Expected: true
+Actual: true
+
+C10 PASS — Tìm "  Toán rời rạc  " trong Toán rời rạc
+Expected: true
+Actual: true
+
+D01 PASS — Ô chọn cơ sở chỉ có Nguyễn Văn Cừ
+Expected: false
+Actual: false
+
+D02 PASS — Ghi chú lịch học bỏ thông tin Linh Trung
+Expected: false
+Actual: false
+
+D03 PASS — Lịch Nguyễn Văn Cừ thông thường vẫn kiểm tra và tính giờ đúng
+Expected: {"error":"","label":"07:00–09:30"}
+Actual: {"error":"","label":"07:00–09:30"}
+
+R01 PASS — Điểm 0 được giữ khi đưa vào lịch sử
+Expected: 0
+Actual: 0
+
+R02 PASS — Store.fix loại lịch có tiết 999 vượt phạm vi cơ sở
+Expected: 0
+Actual: 0
+
+R03 PASS — Store.fix loại lịch có tiết lẻ 1.5 ở Nguyễn Văn Cừ
+Expected: 0
+Actual: 0
+
+R04 PASS — Store.fix loại lịch có số tiết kéo dài quá tiết cuối
+Expected: 0
+Actual: 0
+
+R05 PASS — Store.fix không nhận điểm lịch sử dạng boolean true
+Expected: false
+Actual: false
+
+R06 PASS — Hai buổi thực sự giao giờ có cảnh báo
+Expected: 1
+Actual: 1
+
+R07 PASS — Hai buổi liền kề không báo trùng
+Expected: 0
+Actual: 0
+
+R08 PASS — Lịch sử điểm dưới 0 và trên 10 bị loại đúng mô tả bộ lọc
+Expected: 0
+Actual: 0
+
+G01 PASS — Điểm cải thiện giảm 8 → 6: điểm chính thức theo Điều 14 là 6
+Expected: 6
+Actual: 6
+
+G02 PASS — Điểm cải thiện giảm 8 → 3: trạng thái đạt theo điểm cuối phải là false
+Expected: false
+Actual: false
+
+G03 PASS — Điểm học lại tăng 3 → 6 trùng điểm chính thức lần cuối
+Expected: 6
+Actual: 6
+
+G04 PASS — Điểm học lại giảm 4 → 2: điểm chính thức theo Điều 14 là 2
+Expected: 2
+Actual: 2
+
+H01 PASS — Ngừng gợi ý học lại sau khi đạt điểm lần mới
+Expected: false
+Actual: false
+
+H02 PASS — Tiếp tục hiện học lại sau lần học lại vẫn trượt
+Expected: true
+Actual: true
+
+H03 PASS — Môn cải thiện trượt điểm lần mới phải hiện học lại
+Expected: true
+Actual: true
+
+H04 PASS — Môn cải thiện chuyển sang Đang học vẫn giữ tín chỉ lần đã đạt
+Expected: 4
+Actual: 4
+
+H05 PASS — Hoàn tác tạo lần học mới khôi phục điểm và kỳ cũ
+Expected: {"sem":1,"score":6,"history":0}
+Actual: {"sem":1,"score":6,"history":0}
+
+H06 PASS — Cho phép lần học mới ở biên HK12
+Expected: 12
+Actual: 12
+
+H07 PASS — Từ chối lần học vượt biên HK12
+Expected: 12
+Actual: 12
+
+H08 PASS — Tìm mở rộng "toan roi rac" trong Toán rời rạc
+Expected: true
+Actual: true
+
+H09 PASS — Tìm mở rộng "vi tich phan" trong Vi tích phân 1
+Expected: true
+Actual: true
+
+H10 PASS — Tìm mở rộng "Vì" trong Vi tích phân 1
+Expected: false
+Actual: false
+
+H11 PASS — Tìm mở rộng "Vi tích phân" trong Vi tích phân 1
+Expected: true
+Actual: true
+
+I01 FAIL — Từ chối courses là mảng JSON
+Expected: false
+Actual: true
+
+I02 FAIL — Sau nhập courses=[], nhập điểm rồi lưu/tải vẫn giữ điểm
+Expected: 6
+Actual: null
+
+I03 FAIL — Chặn bản ghi lịch sử trùng môn và trùng kỳ, không đếm 8 TC
+Expected: 4
+Actual: 8
+
+I04 FAIL — Không tự đổi một cơ sở hoàn toàn không tồn tại thành NVC
+Expected: 0
+Actual: 1
+
+I05 FAIL — Giữ cơ sở và giờ của lịch cũ LT khi đọc dữ liệu, hoặc có cờ yêu cầu xác nhận chuyển
+Expected: true
+Actual: false
+
+I06 FAIL — Lịch cũ Linh Trung tiết 3.5 có cơ chế lưu giữ hoặc báo cáo mục bị loại
+Expected: true
+Actual: false
+
+I07 FAIL — Nhập lịch có mã học phần lạ bị loại
+Expected: 0
+Actual: 1
+
+I08 FAIL — Nhập môn tự chọn với nhóm kiến thức sai bị loại
+Expected: 0
+Actual: 1
+
+I09 PASS — Lịch dùng chuỗi số hợp lệ được chuyển thành số
+Expected: {"day":0,"start":1,"len":3}
+Actual: {"day":0,"start":1,"len":3}
+
+I10 PASS — Lịch có boolean day/start/len bị loại
+Expected: 0
+Actual: 0
+
+I11 FAIL — Bản ghi môn dạng mảng không gây mất điểm khi lưu
+Expected: 6
+Actual: null
+
+Q01 FAIL — Mục tiêu đến hết HK1 phải loại điểm thật của HK2
+Expected: 6
+Actual: 8
+
+Q02 FAIL — Lần cải thiện đang chờ điểm có thể nhập điểm dự kiến
+Expected: true
+Actual: false
+
+Q03 PASS — ĐTB HK cũ lấy điểm lịch sử của chính HK đó
+Expected: 6
+Actual: 6
+
+Q04 PASS — HK đang học chưa có điểm mới không lấy điểm HK cũ làm ĐTB HK mới
+Expected: null
+Actual: null
+
+Q05 PASS — Giả định điểm trượt giảm 4 xuống 2 phải thay điểm cũ trong ĐTB gồm môn rớt
+Expected: 2
+Actual: 2
+
+Q06 PASS — Mô phỏng chưa có dữ liệu phải hiển thị Chưa có điểm
+Expected: "Chưa có điểm"
+Actual: "Chưa có điểm"
+
+Q07 PASS — Điểm trung bình 4.5 hiển thị Yếu
+Expected: "Yếu"
+Actual: "Yếu"

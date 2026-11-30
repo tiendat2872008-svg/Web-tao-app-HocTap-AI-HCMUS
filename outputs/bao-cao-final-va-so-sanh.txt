@@ -1,0 +1,250 @@
+BÁO CÁO KIỂM NGHIỆM VÀ SO SÁNH k2026-v6-final
+Ngày 28/11/2026, Asia/Saigon
+
+KẾT LUẬN
+Bản final đáp ứng các yêu cầu chỉnh sửa chính ở tab Học phần và Kế hoạch
+học kỳ trong bộ kiểm thử đã chạy. Toàn bộ 51 tình huống hồi quy của lần
+kiểm tra trước đều đạt sau khi điều chỉnh cách thao tác theo giao diện mới.
+Kiểm tra mở rộng phát hiện 11 ca không đạt, tập trung vào nhập/chuyển đổi
+dữ liệu và mô phỏng điểm. Các ca này tương ứng 7 nhóm vấn đề dưới đây.
+Cần xử lý các vấn đề ảnh hưởng mất dữ liệu và sai kết quả mô phỏng trước
+khi coi đây là bản ổn định để sử dụng với dữ liệu thật.
+
+MỐC SO SÁNH VÀ TÍNH TOÀN VẸN
+Bản mới k2026-v6-final.zip, 57046 byte.
+SHA256 761d14541f604ad3c49342c5b176274491b2349c1c5f51f20d819e242a3b3157.
+Các tệp nguồn trong bản chạy thử khớp byte với ZIP mới sau kiểm nghiệm.
+Bản ZIP cũ D:\k2026-v6.zip hiện không còn tại vị trí đã cung cấp trước đây.
+Mốc so sánh là bản mã đã giải nén trong lần kiểm tra trước. Bản mã đó đã
+được kiểm chứng khớp từng tệp với ZIP cũ trong lần kiểm tra trước, với ZIP
+có SHA256 AACC0F619DDCF1C1C27D730BA2660A0BAFFA29B70A33931CAAD41C6823E44CD6.
+Các tệp thử và báo cáo được tạo trong work/ và outputs/ của dự án hiện tại.
+
+PHƯƠNG PHÁP
+- 76 ca logic/dữ liệu cho mỗi phiên bản. Nạp nguyên mã JavaScript vào Node
+  VM, giả lập DOM và câu trả lời confirm/prompt của luồng cũ. Tác động trạng
+  thái, sự kiện đổi điểm, lưu/tải, dựng HTML và tính điểm dùng mã gốc.
+- 4 ca bố cục gồm các viewport 1366, 1024, 800 và 390 px. Bản final được
+  đo lại trên trình duyệt. Mốc bố cục bản cũ dùng quan sát đã ghi nhận trong
+  lần kiểm tra trước và đối chiếu CSS của bản cũ.
+- Kiểm tra giao diện bổ sung không cộng thêm vào mẫu số gồm tìm â, nhập
+  điểm, chọn trạng thái, xác nhận hộp chọn kỳ, chọn lại môn ở kỳ sau, lịch
+  sử tại kỳ cũ, nhập file JSON và tải lại trang, mô phỏng đến hết HK1, môn
+  cải thiện chờ điểm, nhập lịch cũ Linh Trung.
+- Chạy kiểm tra cú pháp JavaScript cho các script và service worker của
+  cả hai bản. Các kiểm tra cú pháp đều đạt.
+- Bản mới cho phép chạy trọn luồng tạo lần học qua hộp thoại HTML trên UI.
+  Giới hạn prompt() của lần kiểm tra trước đã được giải quyết trong luồng này.
+
+Các ca A04/A05/B05/B06/B08 giờ kiểm tra khả năng chọn học lại qua cửa sổ
+thực tế, kể cả danh sách riêng data-again. Ca A06 kiểm tra dòng lịch sử ở
+kỳ cũ, chấp nhận dòng chỉ xem. Cách đo này bám kết quả người dùng nhận được.
+Bản cũ được chạy lại bằng cùng tiêu chí, đạt 25/47 ca logic ban đầu, trùng
+kết quả đã công bố trước đó.
+
+ZIP không có bộ testcase ẩn chính thức. Những ca mở rộng là các trường hợp
+biên tự thiết kế. Phần trăm là số ca đạt chia số ca đã chạy với trọng số
+bằng nhau, thể hiện phạm vi kiểm tra đã công bố. Đây là số liệu kiểm thử,
+không phải điểm chấm chính thức hay bảo đảm vượt mọi testcase ẩn.
+
+Ảnh bố cục tham chiếu không có trong tệp nhận được. Tiêu chí áp dụng là
+hai kỳ mỗi hàng trên màn hình rộng, điện thoại một cột. Bản mới đã thể
+hiện đúng cặp HK1–2, HK3–4, HK5–6, HK7–8 cùng năm học 2026–2030.
+Các ca quy tắc điểm đối chiếu QĐ 1175. Việc xác nhận toàn bộ quy định riêng
+cho khóa K2026, các ngoại lệ và văn bản sửa đổi còn cần tài liệu đúng khóa.
+Kiểm tra này chưa chứng nhận triển khai production, offline/PWA trên mọi
+thiết bị, tải lớn, an ninh toàn diện hoặc tính đầy đủ CTĐT K2026.
+
+MỨC ĐẠT THEO PHẦN, CÙNG BỘ 80 TÌNH HUỐNG
+Phần                              Bản cũ             Bản final
+Học lại/cải thiện                  11/21  52,4%       21/21 100%
+Môn toán và cơ sở ngành             5/8   62,5%        8/8  100%
+Tìm kiếm                          10/14  71,4%       14/14 100%
+Bỏ Linh Trung                      0/2    0%          2/2  100%
+Bố cục học kỳ                      2/4   50%          4/4  100%
+Nhập/chuyển đổi dữ liệu và lịch     8/20  40%         11/20  55%
+Quy tắc điểm đối chiếu QĐ 1175      1/4   25%          4/4  100%
+Mô phỏng điểm mở rộng               0/7    0%          5/7   71,4%
+TỔNG                              37/80  46,25%     69/80  86,25%
+
+Quy đổi nhóm ca cho bảng này
+- Học lại/cải thiện gồm A01–A14 và H01–H07.
+- Môn toán/cơ sở ngành gồm B01–B08.
+- Tìm kiếm gồm C01–C10 và H08–H11.
+- Bỏ Linh Trung gồm D01–D02.
+- Bố cục gồm E01–E04.
+- Dữ liệu/lịch gồm D03, R01–R08 và I01–I11.
+- Quy tắc điểm gồm G01–G04.
+- Mô phỏng gồm Q01–Q07.
+
+So với bản cũ, có 35 tình huống từ không đạt chuyển thành đạt, 3 tình huống
+chuyển từ đạt thành không đạt. Ba ca giảm chất lượng đều liên quan chuyển
+đổi cơ sở trong dữ liệu nhập, tương ứng I04, I05 và I06. Các tiêu chí này
+yêu cầu tránh biến cơ sở lạ thành hợp lệ và bảo toàn hoặc thông báo rõ các
+thay đổi lịch cũ. Đây là các tiêu chí độ bền dữ liệu được bổ sung lần này.
+
+ĐIỂM TIẾN BỘ NỔI BẬT
+1. Có danh sách học lại/cải thiện riêng trong cửa sổ thêm môn ở kỳ sau.
+   Sáu môn toán bắt buộc và mười môn cơ sở ngành cố định đều chọn được khi
+   có trạng thái/điểm phù hợp. Môn học lại dừng gợi ý sau khi đạt.
+2. Hộp chọn kỳ dùng HTML, có Hủy, Xác nhận, Enter, Escape và hoàn tác lần
+   chuyển. Đã chạy thành công trọn luồng Vi tích phân 1 từ HK1 sang HK2,
+   rồi chọn lại ở HK3.
+3. Lọc kỳ cũ có dòng chỉ xem chứa điểm và thông tin lần học kế tiếp.
+4. Cancel xác nhận hủy lần học giữ trạng thái. Môn bị loại khỏi kế hoạch
+   được đưa lại vào kế hoạch khi đăng ký lần mới. Chuyển về kỳ có lịch sử
+   được chặn trong luồng sử dụng thông thường.
+5. Tìm â không còn khớp Toán rời rạc. Có hỗ trợ hoa/thường, Unicode tổ hợp
+   và tìm không dấu. Cơ chế NFC phù hợp việc so sánh dạng Unicode [2].
+6. Lịch học mới dùng Nguyễn Văn Cừ. Điều này phù hợp thông báo Khoa CNTT
+   cho sinh viên TTNT từ khóa 2025 [3].
+7. Mỗi năm học có hai kỳ. Đo ở 1366, 1024, 800 px đều hai cột, ở 390 px
+   là một cột và không tràn ngang.
+8. Lọc điểm kiểu boolean/ngoài 0–10 và lịch có tiết không hợp lệ tốt hơn.
+9. Điểm chính thức dùng lần học cuối, phù hợp văn bản QĐ 1175 được đối chiếu
+   tại Điều 14–15 [1]. ĐTB riêng của kỳ cũ lấy đúng điểm lịch sử.
+10. Mô phỏng phân loại Yếu/Kém và Chưa có điểm rõ hơn. Cache ứng dụng đổi
+    từ v13 sang v16. Kiểm tra offline riêng chưa được thực hiện.
+
+CÁC VẤN ĐỀ CÒN LẠI VÀ ĐỀ XUẤT
+
+F01. Nhập courses dạng mảng gây mất điểm sau lưu/tải
+Ưu tiên cao. Ca I01, I02, I11. Có ở cả hai bản.
+Tái hiện trên UI bằng file có version=K2026, courses=[]. Ứng dụng nhận file.
+Nhập điểm 6 cho MTH00021, UI hiện Đã xong/B. Tải lại trang, môn trở về
+Chưa học, điểm biến mất. Bản ghi riêng MTH00021=[] có cùng rủi ro.
+Nguyên nhân storage.js dòng 7 và 102 dùng typeof value === 'object', nên
+mảng cũng được nhận như đối tượng ánh xạ mã môn. Điểm được gán vào thuộc
+tính có tên của mảng. JSON.stringify loại các thuộc tính ngoài chỉ số mảng
+theo ECMAScript [4], nên điểm không được lưu vào JSON.
+Đề xuất storage.js kiểm tra đối tượng ánh xạ ở cả cấp courses và từng bản
+ghi, loại Array/null/sai kiểu. Kiểm tra toàn bộ file vào biến tạm trước khi
+thay dữ liệu hiện tại. Hiển thị đường dẫn trường sai để người dùng sửa.
+
+F02. Mô phỏng đến hết một kỳ đưa cả điểm thật ở kỳ tương lai vào
+Ưu tiên cao. Ca Q01. Có ở cả hai bản, tái hiện trên UI.
+Dữ liệu thử có tất cả môn HK1 điểm 6, tất cả môn HK2 điểm 10. Chọn mục tiêu
+đến hết HK1. UI ghi ĐTBTL đến hết HK1 = 7,71 và Đã đạt mục tiêu 7, trong
+khi ĐTB HK1 được hiển thị đúng là 6,00. Tại cuối HK1 dữ liệu HK2 chưa thuộc
+phạm vi tính. Trong ca logic rút gọn hai môn, kết quả là 8 thay vì 6.
+Nguyên nhân grading.js WHATIF.need dòng 212–225 chỉ xóa điểm giả định của
+kỳ tương lai, vẫn dùng st.S/st.N tính trên toàn bộ điểm thật.
+Đề xuất tái sử dụng TermStats theo mốc kỳ và lịch sử lần học để tính tổng
+cơ sở trước khi mô phỏng. Các cách hiển thị phải dùng cùng phạm vi thời
+gian. Điều 15 QĐ 1175 mô tả điểm của các học phần thuộc kỳ/năm/phạm vi học
+tập tương ứng [1]. Dòng nhãn đến hết HK1 của ứng dụng cũng xác định phạm vi.
+
+F03. Chuyển lịch cũ có thể tự đổi giờ hoặc bỏ buổi học
+Ưu tiên cao về bảo toàn dữ liệu. Ca I04, I05, I06. Đây là phần kém hơn bản cũ.
+Ví dụ lịch Linh Trung tiết 1–3 được đổi sang Nguyễn Văn Cừ, nên giờ hiển thị
+đổi từ 07:30–10:10 thành 07:00–09:30 theo bảng giờ trong hai phiên bản.
+Buổi Linh Trung bắt đầu tiết 3.5 được loại khỏi lịch khi nhập. UI báo nhập
+dữ liệu thành công, không liệt kê việc đổi hay bỏ lịch. Cơ sở hoàn toàn lạ
+cũng bị chuyển thành Nguyễn Văn Cừ.
+Nguyên nhân storage.js dòng 24 đổi mọi cơ sở ngoài CAMPUS thành cơ sở đầu
+tiên trước khi kiểm tra tiết. Bỏ lựa chọn Linh Trung khỏi form là đúng yêu
+cầu. Thay cơ sở/giờ của dữ liệu có sẵn cần xử lý rõ với người dùng.
+Đề xuất storage.js chỉ chuyển đổi trường hợp cũ được nhận diện, giữ bản dữ
+liệu gốc và liệt kê buổi bị đổi/bỏ, cho người dùng xác nhận hoặc chỉnh lại
+giờ. Cơ sở hoàn toàn lạ cần báo lỗi. OWASP yêu cầu kiểm tra lựa chọn hợp lệ
+và ngữ nghĩa dữ liệu, hiển thị lỗi rõ ràng [5]. Nguồn [3] xác nhận địa điểm
+học tập hiện tại, không phải căn cứ để suy ra lịch cũ có cùng giờ.
+
+F04. File nhập có lịch sử trùng kỳ làm cộng trùng tín chỉ
+Ưu tiên vừa. Ca I03. Có ở cả hai bản.
+Một môn 4 TC có hai bản ghi lịch sử cùng HK1 vẫn được nhận. Thống kê HK1
+hiện 8 TC đăng ký. Bản mới đã chặn chuyển kỳ sai từ UI, nhưng Store.fix
+chỉ lọc và sắp xếp lịch sử, chưa xử lý xung đột cùng môn/cùng kỳ.
+Nguyên nhân storage.js dòng 36–39 và gpa.js dòng 11–25.
+Đề xuất phát hiện cặp mã môn/kỳ trùng khi nhập. Báo xung đột để lựa chọn
+giữ dữ liệu phù hợp, tránh tự cộng hai lần. Nếu cần hỗ trợ nhiều lần thi
+trong cùng kỳ thì phải mô hình hóa lần thi riêng với lần đăng ký học.
+Căn cứ kỹ thuật kiểm tra tính nhất quán giữa trường dữ liệu tại [5].
+
+F05. Lần cải thiện đang chờ điểm bị loại khỏi bảng mô phỏng
+Ưu tiên vừa. Ca Q02. Có ở cả hai bản, tái hiện trên UI.
+MTH00021 đang cải thiện ở HK2, chưa có điểm mới, lịch sử HK1 là 6. Bảng mô
+phỏng HK2 không có môn này để nhập điểm dự kiến. Người dùng vẫn có thể dùng
+điểm mục tiêu và gợi ý cải thiện, nhưng luồng nhập điểm giả định chưa bao
+phủ lần học đang diễn ra.
+Nguyên nhân WHATIF.pending, grading.js dòng 180, dùng !Grade.passed(record).
+Điểm đạt trong lịch sử khiến passed=true dù lần hiện tại đang chờ điểm.
+Đề xuất tách hai khái niệm đã tích lũy và lần học hiện tại cần mô phỏng.
+Khi thay điểm dự kiến phải thay đóng góp điểm hiện có, tránh cộng trùng TC.
+Tính nhất quán giữa trạng thái/lần học và dữ liệu được mô phỏng phù hợp
+nguyên tắc kiểm tra ngữ nghĩa tại [5]. Đây là đánh giá tính đầy đủ chức năng.
+
+F06. File nhập nhận lịch có mã môn không tồn tại
+Ưu tiên vừa. Ca I07. Có ở cả hai bản.
+Một buổi có course=KHONG_CO_MON_NAY, cơ sở và tiết hợp lệ vẫn được nhận.
+Trong khi form chỉ cho chọn môn đang học, bộ nhập không đối chiếu mã môn
+với các môn thực sự thuộc hồ sơ. UI hiển thị mã lạ như tên môn.
+Đề xuất storage.js kiểm tra tham chiếu mã môn theo dữ liệu đã nhập, báo
+những buổi không còn học phần tương ứng để người dùng quyết định xử lý.
+Nguồn [5] khuyến nghị kiểm tra ngữ nghĩa và tính nhất quán dữ liệu.
+
+F07. File nhập nhận môn tự chọn gán nhầm khối kiến thức
+Ưu tiên vừa. Ca I08. Có ở cả hai bản.
+MTH00051 thuộc nhóm toán có thể được nhập với mã nhóm tốt nghiệp đang tồn
+tại. Bản ghi được giữ và listCourses lấy block từ group này, dẫn đến tính
+tiến độ sang khối sai.
+Nguyên nhân storage.js dòng 15 chỉ kiểm tra mã môn và mã nhóm đều tồn tại,
+thiếu kiểm tra mã môn thực sự nằm trong GROUPS[group].ids.
+Đề xuất đối chiếu quan hệ thành viên và dùng danh mục chương trình để xác
+định nhóm phù hợp. Căn cứ kiểm tra ngữ nghĩa và lựa chọn hợp lệ tại [5].
+
+THỨ TỰ CẢI THIỆN ĐỀ XUẤT THEO TỆP
+1. js/storage.js, ưu tiên cao nhất
+   Chặn cấu trúc mảng gây mất điểm, kiểm tra schema lồng nhau, xử lý chuyển
+   đổi lịch với báo cáo thay đổi, phát hiện lịch sử trùng và tham chiếu sai.
+2. js/grading.js, ưu tiên cao
+   Tính mô phỏng từ trạng thái đến hết kỳ được chọn. Cho mô phỏng lần cải
+   thiện chờ điểm và thay đóng góp điểm theo SCORE_RULE đang áp dụng.
+3. js/app.js và js/views.js, cùng các thay đổi trên
+   Giữ dữ liệu hiện tại tới khi file nhập được kiểm tra xong, hiển thị lỗi
+   cụ thể và danh sách thay đổi, thống nhất nhãn phạm vi thời gian mô phỏng.
+4. js/gpa.js
+   Tái sử dụng logic điểm theo kỳ cho WHATIF. Cập nhật các chú thích còn ghi
+   lấy điểm cao nhất và HK1–HK8 để phù hợp quy tắc mới cùng số kỳ động.
+5. js/data.js và js/catalog.js
+   Gắn phiên bản CTĐT/quy chế đã xác nhận cho đúng khóa. Hiện dữ liệu vẫn
+   dựa CTĐT 2025 cho ứng dụng K2026. Cần đối chiếu trước khi xác nhận dữ
+   liệu học vụ và điều kiện tốt nghiệp đầy đủ cho khóa 2026.
+6. css/style.css
+   Bố cục hai kỳ đã đạt các viewport thử. Các cải thiện tiếp theo nên tập
+   trung tương phản dòng lịch sử và điều hướng bàn phím của dialog sau khi
+   đo kiểm khả năng tiếp cận. Các hạng mục này chưa được chấm trong 80 ca.
+7. sw.js và js/pwa.js
+   Giữ việc tăng phiên bản cache khi phát hành. Bổ sung kiểm tra cập nhật
+   từ cache bản cũ và offline trên thiết bị mục tiêu trước khi triển khai.
+8. README và bộ kiểm thử
+   Bổ sung cách chạy bằng HTTP cục bộ, định dạng dữ liệu nhập, quy tắc điểm
+   và bộ kiểm thử hồi quy cho bảy nhóm vấn đề kể trên.
+
+NGUỒN CHÍNH THỨC VÀ NGUỒN KỸ THUẬT GỐC
+[1] HCMUS, QĐ 1175/QĐ-KHTN ngày 24/09/2021, Điều 14–15.
+https://www.fit.hcmus.edu.vn/vn/LinkClick.aspx?fileticket=0aFsa6RyXKQ%3D&mid=787&tabid=346
+Tái bản trong Sổ tay sinh viên 2025.
+https://hcmus.edu.vn/wp-content/uploads/2025/08/STSV2025_ONLINE.pdf
+[2] Unicode Consortium, UAX #15, Normalization Forms.
+https://www.unicode.org/reports/tr15/
+[3] Khoa CNTT HCMUS, Thông báo địa điểm học tập ngành TTNT áp dụng từ khóa
+2025, ngày 24/08/2025.
+https://www.fit.hcmus.edu.vn/vn/Default.aspx?id=16918&tabid=292
+[4] ECMA TC39, ECMAScript, SerializeJSONArray. Thuộc tính có khóa không phải
+chỉ số mảng bị loại khi stringify một mảng.
+https://tc39.es/ecma262/multipage/structured-data.html#sec-serializejsonarray
+[5] OWASP, Input Validation Cheat Sheet, kiểm tra cấu trúc và ngữ nghĩa.
+https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html
+[6] HCMUS, Quy định điểm số, xếp loại, áp dụng từ khóa tuyển 2021 trở sau.
+https://stsv.hcmus.edu.vn/quy-dinh-diem-so-xep-loai-2
+
+Nguồn kỹ thuật mô tả cơ chế hoặc nguyên tắc kiểm tra. Bằng chứng lỗi cụ thể
+là mã trong ZIP cùng các ca kiểm thử và quan sát UI nêu trên. Các đề xuất
+cải thiện là đánh giá kỹ thuật dựa trên những kết quả này.
+
+TỆP KÈM BÁO CÁO
+tests-final.txt và tests-final.json chứa 76 ca logic của bản final.
+tests-baseline.txt và tests-baseline.json chứa cùng 76 ca của bản cũ.
+comparison-summary.json chứa 80 kết quả so sánh và 4 ca bố cục.
+source-comparison.diff chứa thay đổi nguyên mã giữa hai bản.
